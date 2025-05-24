@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title data-lang="catalog_title">Catalogue - Amina Shop DZ</title>
+    <meta
+      name="description"
+      content="Découvrez le catalogue de vêtements d'Amina Shop DZ. Filtrez par catégorie, triez par prix ou nom, et trouvez votre style !"
+    />
+    <meta
+      name="keywords"
+      content="catalogue vêtements, boutique en ligne Algérie, Amina Shop DZ"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body { font-family: "Roboto", sans-serif; }
+      .product-card { transition: transform 0.2s ease-in-out; position: relative; }
+      .product-card:hover { transform: scale(1.05); }
+      .image-container { position: relative; width: 100%; padding-top: 100%; background-color: #f5f5f5; display: flex; align-items: center; justify-content: center; }
+      .image-container img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; }
+      .skeleton { background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%); background-size: 200% 100%; animation: skeleton-loading 1.5s infinite; }
+      @keyframes skeleton-loading { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+      .badge { display: inline-flex; align-items: center; padding: 0.2rem 0.4rem; border-radius: 0.25rem; font-size: 0.7rem; font-weight: 500; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); z-index: 10; }
+      .badge-success { background-color: #d1fae5; color: #065f46; }
+      .badge-warning { background-color: #fef3c7; color: #92400e; }
+      @media (max-width: 640px) { .badge { font-size: 0.65rem; padding: 0.15rem 0.3rem; } }
+        /* RTL Specific Styles */
+      .rtl .text-left { text-align: right; }
+      .rtl .text-right { text-align: left; }
+      .rtl .text-center { text-align: center; }
+      .rtl .ml-1 { margin-left: 0; margin-right: 0.25rem; }
+      .rtl .mr-1 { margin-right: 0; margin-left: 0.25rem; }
+      .rtl .ml-2 { margin-left: 0; margin-right: 0.5rem; }
+      .rtl .mr-2 { margin-right: 0; margin-left: 0.5rem; }
+      .rtl .pl-10 { padding-left: 0; padding-right: 2.5rem; }
+      .rtl .pr-4 { padding-right: 0; padding-left: 1rem; }
+      .rtl .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+      .rtl .px-4 { padding-left: 1rem; padding-right: 1rem; }
+      .rtl .left-3 { left: auto; right: 0.75rem; }
+      .rtl .right-2 { right: auto; left: 0.5rem; }
+      .rtl .space-x-2 > :not([hidden]) ~ :not([hidden]) { margin-right: 0.5rem; margin-left: 0; }
+      .rtl .space-x-4 > :not([hidden]) ~ :not([hidden]) { margin-right: 1rem; margin-left: 0; }
+      .rtl .space-x-6 > :not([hidden]) ~ :not([hidden]) { margin-right: 1.5rem; margin-left: 0; }
+      .rtl .md\:flex-row { flex-direction: row; }
+       .rtl .md\:justify-between { justify-content: space-between; }
+       .rtl .justify-center { justify-content: center; }
+       .rtl .sm\:grid-cols-2 { /* Check grid layout */ }
+       .rtl .lg\:grid-cols-4 { /* Check grid layout */ }
+    </style>
+  </head>
+  <body class="bg-white text-gray-800">
+    <!-- Navigation Bar -->
+    <nav class="bg-blue-700 text-white">
+      <div class="container mx-auto flex justify-between items-center p-4">
+        <a href="index.html" class="text-2xl font-bold" data-lang="amina_shop_dz">Amina Shop DZ</a>
+        <div class="flex items-center space-x-4 rtl:space-x-reverse">
+          <div class="relative hidden md:block">
+            <input type="text" id="search" data-lang="search_placeholder" placeholder="Rechercher un produit..." class="ltr:pl-10 rtl:pr-10 ltr:pr-4 rtl:pl-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800" aria-label="Rechercher un produit" />
+            <i class="fas fa-search absolute ltr:left-3 rtl:right-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+          </div>
+          <ul class="hidden md:flex space-x-6 rtl:space-x-reverse">
+            <li><a href="index.html" class="hover:text-gray-300" data-lang="home">Accueil</a></li>
+            <li><a href="catalog.html" class="hover:text-gray-300" data-lang="catalog">Catalogue</a></li>
+            <li>
+              <a href="cart.html" class="hover:text-gray-300">
+                <i class="fas fa-shopping-cart"></i> <span data-lang="cart">Panier</span>
+                <span id="cart-count" class="ltr:ml-1 rtl:mr-1 bg-red-600 text-white rounded-full px-2 text-xs"></span>
+              </a>
+            </li>
+            <li><a href="admin.html" class="hover:text-gray-300" data-lang="admin">Admin</a></li>
+          </ul>
+           <!-- Language Switcher -->
+           <div class="lang-switcher flex items-center space-x-2 rtl:space-x-reverse ltr:ml-4 rtl:mr-4">
+             <button data-lang="fr" class="text-sm px-2 py-1 rounded hover:bg-blue-600 transition">Français</button>
+             <span class="text-blue-300">|</span>
+             <button data-lang="ar" class="text-sm px-2 py-1 rounded hover:bg-blue-600 transition">العربية</button>
+           </div>
+          <div class="md:hidden">
+            <button id="menu-btn" class="focus:outline-none" aria-label="Ouvrir le menu">
+              <i class="fas fa-bars text-xl"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden bg-blue-700 text-white px-4 py-2 md:hidden">
+      <div class="relative mb-4">
+        <input type="text" id="mobile-search" data-lang="search_placeholder" placeholder="Rechercher un produit..." class="ltr:pl-10 rtl:pr-10 ltr:pr-4 rtl:pl-4 py-2 rounded-lg border border-gray-300 w-full focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800" aria-label="Rechercher un produit" />
+        <i class="fas fa-search absolute ltr:left-3 rtl:right-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+      </div>
+      <a href="index.html" class="block py-2 hover:text-gray-300" data-lang="home">Accueil</a>
+      <a href="catalog.html" class="block py-2 hover:text-gray-300" data-lang="catalog">Catalogue</a>
+      <a href="cart.html" class="block py-2 hover:text-gray-300" data-lang="cart">Panier</a>
+      <a href="admin.html" class="block py-2 hover:text-gray-300" data-lang="admin">Admin</a>
+       <!-- Mobile Language Switcher -->
+       <div class="lang-switcher flex items-center space-x-2 rtl:space-x-reverse mt-2">
+           <button data-lang="fr" class="text-sm px-2 py-1 rounded hover:bg-blue-600 transition">Français</button>
+           <span class="text-blue-300">|</span>
+           <button data-lang="ar" class="text-sm px-2 py-1 rounded hover:bg-blue-600 transition">العربية</button>
+       </div>
+    </div>
+
+    <!-- Filters and Search -->
+    <section class="container mx-auto py-8 px-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6 space-y-4 md:space-y-0">
+        <div class="flex items-center space-x-2 rtl:space-x-reverse">
+          <label for="category-filter" class="font-semibold whitespace-nowrap" data-lang="category_label">Catégorie :</label>
+          <select id="category-filter" class="border border-gray-300 rounded px-3 py-1" data-lang="filter_by_category" aria-label="Filtrer par catégorie">
+            <option value="" data-lang="all_categories">Toutes</option>
+            <!-- Categories populated by JS -->
+          </select>
+        </div>
+        <div class="flex-grow md:flex-grow-0 md:px-4">
+          <input type="text" id="search-input" data-lang="search_placeholder" placeholder="Rechercher un produit..." class="border border-gray-300 rounded px-3 py-1 w-full md:w-64" aria-label="Rechercher un produit" />
+        </div>
+        <div class="flex items-center space-x-2 rtl:space-x-reverse">
+          <label for="sort-select" class="font-semibold whitespace-nowrap" data-lang="sort_by_label">Trier par :</label>
+          <select id="sort-select" class="border border-gray-300 rounded px-3 py-1" aria-label="Trier les produits">
+            <option value="default" data-lang="sort_default">Par défaut</option>
+            <option value="price-asc" data-lang="sort_price_asc">Prix croissant</option>
+            <option value="price-desc" data-lang="sort_price_desc">Prix décroissant</option>
+            <option value="name-asc" data-lang="sort_name_asc">Nom A-Z</option>
+            <option value="name-desc" data-lang="sort_name_desc">Nom Z-A</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Products Grid -->
+      <div id="products-grid-loading" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        <div class="skeleton h-80 rounded-md"></div>
+        <div class="skeleton h-80 rounded-md"></div>
+        <div class="skeleton h-80 rounded-md hidden sm:block"></div>
+        <div class="skeleton h-80 rounded-md hidden lg:block"></div>
+      </div>
+      <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 hidden">
+          <!-- Product cards inserted by JS -->
+      </div>
+
+      <!-- Pagination -->
+      <div class="mt-8 flex justify-center items-center space-x-4 rtl:space-x-reverse">
+        <button id="prev-page" class="px-4 py-2 bg-blue-700 text-white rounded disabled:opacity-50" disabled>
+          <span data-lang="prev_page">Précédent</span>
+        </button>
+        <span id="page-info" class="self-center text-sm text-gray-600" data-lang-dynamic="page_info" data-current="1" data-total="1">Page 1 sur 1</span>
+        <button id="next-page" class="px-4 py-2 bg-blue-700 text-white rounded disabled:opacity-50">
+           <span data-lang="next_page">Suivant</span>
+        </button>
+      </div>
+    </section>
+
+    <script src="translations.js"></script>
+    <script src="language.js"></script>
+    <script>
+      // Mobile menu toggle (existing)
+      const menuBtn = document.getElementById('menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      menuBtn?.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+
+      // Search redirect (existing)
+      function handleSearch(inputId) {
+        const searchInput = document.getElementById(inputId);
+        searchInput?.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter' && searchInput.value.trim()) {
+            // Update URL parameter instead of immediate redirect for filtering
+            const currentUrl = new URL(window.location);
+            currentUrl.searchParams.set('search', searchInput.value.trim());
+            window.history.pushState({}, '', currentUrl); // Update URL without reload
+            currentPage = 1; // Reset page on new search
+            renderProducts(); // Re-render products
+             // Also update the other search input if it exists
+            const otherInputId = inputId === 'search' ? 'mobile-search' : (inputId === 'mobile-search' ? 'search' : 'search-input');
+            const otherInput = document.getElementById(otherInputId);
+            if(otherInput) otherInput.value = searchInput.value;
+            if(inputId !== 'search-input') {
+                const mainSearchInput = document.getElementById('search-input');
+                if(mainSearchInput) mainSearchInput.value = searchInput.value;
+            }
+          }
+        });
+      }
+       handleSearch('search');
+       handleSearch('mobile-search');
+       // Modified listener for the main search input on this page
+       const mainSearchInput = document.getElementById('search-input');
+        mainSearchInput?.addEventListener('input', () => { // Trigger on input change
+             const currentUrl = new URL(window.location);
+             const searchTerm = mainSearchInput.value.trim();
+             if(searchTerm) {
+                 currentUrl.searchParams.set('search', searchTerm);
+             } else {
+                 currentUrl.searchParams.delete('search');
+             }
+             window.history.pushState({}, '', currentUrl); // Update URL without reload
+             currentPage = 1; // Reset page
+             renderProducts(); // Re-render products
+             // Update navbar search inputs
+              const navSearch = document.getElementById('search');
+              const mobileNavSearch = document.getElementById('mobile-search');
+              if(navSearch) navSearch.value = searchTerm;
+              if(mobileNavSearch) mobileNavSearch.value = searchTerm;
+        });
+        // Sync search inputs on load
+        function syncSearchInputs() {
+            const params = new URLSearchParams(window.location.search);
+            const urlSearch = params.get('search') || '';
+            const mainInput = document.getElementById('search-input');
+            const navSearch = document.getElementById('search');
+            const mobileNavSearch = document.getElementById('mobile-search');
+            if (mainInput) mainInput.value = urlSearch;
+            if (navSearch) navSearch.value = urlSearch;
+            if (mobileNavSearch) mobileNavSearch.value = urlSearch;
+        }
+
+
+      // Fetch and render products/categories
+      const API_BASE_PATH = 'api/';
+      async function fetchProducts() {
+        try {
+          const res = await fetch(`${API_BASE_PATH}products.php`);
+          const products = await res.json();
+          return Array.isArray(products) ? products : [];
+        } catch (error) {
+          console.error("Failed to fetch products:", error);
+          return [];
+        }
+      }
+      async function fetchCategories() {
+        try {
+          const res = await fetch(`${API_BASE_PATH}categories.php`);
+          const categories = await res.json();
+          return Array.isArray(categories) ? categories : [];
+        } catch (error) {
+          console.error("Failed to fetch categories:", error);
+          return [];
+        }
+      }
+
+      const productsPerPage = 8;
+      let currentPage = 1;
+      let allProducts = [];
+      let allCategories = []; // Store categories globally
+      let filteredProducts = [];
+
+      const categoryFilter = document.getElementById("category-filter");
+      const sortSelect = document.getElementById("sort-select");
+      const productsGrid = document.getElementById("products-grid");
+      const productsGridLoading = document.getElementById("products-grid-loading");
+      const prevPageBtn = document.getElementById("prev-page");
+      const nextPageBtn = document.getElementById("next-page");
+      const pageInfo = document.getElementById("page-info");
+
+
+      function filterAndSortProducts() {
+        let filtered = allProducts;
+        const params = new URLSearchParams(window.location.search);
+
+        // Filter by category (use ID if available from URL, otherwise name)
+        const categoryIdParam = params.get("category_id");
+        const categoryNameParam = params.get("category"); // Fallback or from index page link
+        const selectedCategoryValue = categoryFilter.value; // Value from dropdown (can be ID or Name)
+
+        let activeCategoryFilter = '';
+        if (categoryIdParam) {
+             activeCategoryFilter = categoryIdParam;
+             // Try to set dropdown based on ID
+             const category = allCategories.find(c => c.id === parseInt(categoryIdParam));
+             if (category) categoryFilter.value = category.id; // Use ID in dropdown if possible
+        } else if (categoryNameParam) {
+             activeCategoryFilter = categoryNameParam;
+             // Try to set dropdown based on Name
+              const category = allCategories.find(c => c.name === categoryNameParam);
+             if (category) categoryFilter.value = category.id; // Use ID if found
+             else categoryFilter.value = ""; // Reset if name not found
+        } else if (selectedCategoryValue) {
+            activeCategoryFilter = selectedCategoryValue;
+        }
+
+
+        if (activeCategoryFilter) {
+             // Check if the filter is an ID (numeric) or name
+             if (!isNaN(parseInt(activeCategoryFilter))) { // Filter is likely an ID
+                 filtered = filtered.filter((p) => p.category_id === parseInt(activeCategoryFilter));
+             } else { // Filter is likely a Name
+                  filtered = filtered.filter((p) => p.category_name === activeCategoryFilter); // Requires category_name from API
+             }
+         }
+
+
+        // Search filter (from URL or input)
+        const urlSearch = params.get('search') || '';
+        const inputSearch = document.getElementById('search-input').value.toLowerCase();
+        const searchTerm = urlSearch.toLowerCase() || inputSearch; // Prioritize URL search term
+
+        if (searchTerm) {
+          filtered = filtered.filter((p) =>
+            p.name.toLowerCase().includes(searchTerm) ||
+            p.description?.toLowerCase().includes(searchTerm) // Optionally search description
+          );
+        }
+
+        // Filter by promotion / new flags from URL
+         const promotionParam = params.get("promotion");
+         const newParam = params.get("new");
+         if (promotionParam === '1') {
+            filtered = filtered.filter(p => p.promotion == 1);
+         }
+         if (newParam === '1') {
+             filtered = filtered.filter(p => p.new == 1);
+         }
+
+
+        // Sort
+        const sortValue = sortSelect.value;
+         if (sortValue === "price-asc") filtered.sort((a, b) => (parseFloat(a.price) || 0) - (parseFloat(b.price) || 0));
+         else if (sortValue === "price-desc") filtered.sort((a, b) => (parseFloat(b.price) || 0) - (parseFloat(a.price) || 0));
+         else if (sortValue === "name-asc") filtered.sort((a, b) => a.name.localeCompare(b.name));
+         else if (sortValue === "name-desc") filtered.sort((a, b) => b.name.localeCompare(a.name));
+
+        return filtered;
+      }
+
+      function renderProducts() {
+        filteredProducts = filterAndSortProducts();
+        const totalItems = filteredProducts.length;
+        const totalPages = Math.ceil(totalItems / productsPerPage);
+        currentPage = Math.max(1, Math.min(currentPage, totalPages || 1)); // Ensure currentPage is valid
+
+        const start = (currentPage - 1) * productsPerPage;
+        const end = start + productsPerPage;
+        const paginated = filteredProducts.slice(start, end);
+
+        productsGrid.innerHTML = ""; // Clear previous products
+        if (paginated.length === 0) {
+            productsGrid.innerHTML = `<p class="text-center col-span-full" data-lang="no_products_found">${getTranslation('no_products_found')}</p>`;
+        } else {
+             // Use the same card rendering logic as index.html
+             renderProductCards(paginated, productsGrid);
+        }
+
+        productsGridLoading.classList.add("hidden");
+        productsGrid.classList.remove("hidden");
+
+         // Update pagination info using the helper
+         updateDynamicText('#page-info', 'page_info', { current: currentPage, total: totalPages || 1 });
+
+        prevPageBtn.disabled = currentPage === 1;
+        nextPageBtn.disabled = currentPage === totalPages || totalPages === 0;
+      }
+
+       // --- Populate Category Filter ---
+        function populateCategoryFilterDropdown() {
+            const categoryFilterElem = document.getElementById('category-filter');
+            // Clear existing options except the "All" option
+            categoryFilterElem.querySelectorAll('option:not([value=""])').forEach(opt => opt.remove());
+
+            allCategories.forEach((cat) => {
+                const option = document.createElement('option');
+                // Use category ID as value if available, otherwise name
+                option.value = cat.id || cat.name;
+                option.textContent = cat.name; // API should provide name
+                categoryFilterElem.appendChild(option);
+            });
+
+             // Set selected value based on URL parameters after populating
+             const params = new URLSearchParams(window.location.search);
+             const categoryIdParam = params.get('category_id');
+             const categoryNameParam = params.get('category');
+             if (categoryIdParam && allCategories.some(c => c.id === parseInt(categoryIdParam))) {
+                 categoryFilterElem.value = categoryIdParam;
+             } else if (categoryNameParam) {
+                 const category = allCategories.find(c => c.name === categoryNameParam);
+                 if (category) {
+                      categoryFilterElem.value = category.id || category.name;
+                 }
+             }
+        }
+
+         // --- Event Listeners ---
+        categoryFilter?.addEventListener("change", () => {
+            currentPage = 1;
+             // Update URL
+             const currentUrl = new URL(window.location);
+             const selectedValue = categoryFilter.value;
+             if (selectedValue) {
+                 // Check if value is likely an ID or a Name
+                 if (!isNaN(parseInt(selectedValue))) {
+                      currentUrl.searchParams.set('category_id', selectedValue);
+                      currentUrl.searchParams.delete('category');
+                 } else {
+                     currentUrl.searchParams.set('category', selectedValue);
+                      currentUrl.searchParams.delete('category_id');
+                 }
+             } else {
+                 currentUrl.searchParams.delete('category_id');
+                 currentUrl.searchParams.delete('category');
+             }
+             window.history.pushState({}, '', currentUrl);
+            renderProducts();
+        });
+
+        sortSelect?.addEventListener("change", () => {
+            currentPage = 1;
+             // Optionally update URL with sort parameter
+             const currentUrl = new URL(window.location);
+             currentUrl.searchParams.set('sort', sortSelect.value);
+             window.history.pushState({}, '', currentUrl);
+            renderProducts();
+        });
+
+        prevPageBtn?.addEventListener("click", () => {
+            if (currentPage > 1) {
+            currentPage--;
+             // Optionally update URL with page parameter
+             const currentUrl = new URL(window.location);
+             currentUrl.searchParams.set('page', currentPage);
+             window.history.pushState({}, '', currentUrl);
+            renderProducts();
+            }
+        });
+
+        nextPageBtn?.addEventListener("click", () => {
+             const totalPages = Math.ceil(filteredProducts.length / productsPerPage);
+             if (currentPage < totalPages) {
+                 currentPage++;
+                  // Optionally update URL with page parameter
+                 const currentUrl = new URL(window.location);
+                 currentUrl.searchParams.set('page', currentPage);
+                 window.history.pushState({}, '', currentUrl);
+                 renderProducts();
+            }
+        });
+
+        // --- Add to Cart Handler (copied from index.html) ---
+        document.body.addEventListener("click", async (e) => {
+             if (e.target.classList.contains("add-to-cart")) {
+                 const button = e.target;
+                 const productId = parseInt(button.getAttribute("data-id"));
+                 const productCard = button.closest(".product-card");
+                 if (!productCard) return;
+
+                 const sizeSelect = productCard.querySelector("select.size-select");
+                 const colorSelect = productCard.querySelector("select.color-select");
+                 const quantityInput = productCard.querySelector("input.quantity-input");
+
+                 const selectedSize = sizeSelect ? sizeSelect.value : null;
+                 const selectedColor = colorSelect ? colorSelect.value : null;
+                 const quantity = quantityInput ? parseInt(quantityInput.value) || 1 : 1;
+
+                  // Validation
+                  if (sizeSelect && !selectedSize) {
+                      showTranslatedAlert("please_select_size");
+                      return;
+                  }
+                  if (colorSelect && !selectedColor) {
+                      showTranslatedAlert("please_select_color");
+                      return;
+                  }
+
+                 button.disabled = true;
+                 button.classList.add('opacity-50');
+
+                 try {
+                     const res = await fetch(`${API_BASE_PATH}cart.php`, {
+                     method: "POST",
+                     headers: { "Content-Type": "application/json" },
+                     body: JSON.stringify({ id: productId, size: selectedSize, color: selectedColor, quantity }),
+                     });
+                     const data = await res.json();
+                     console.log("Add to cart response:", data);
+                     if (data.success) {
+                         showTranslatedAlert("product_added_cart");
+                         updateCartCount(); // Update nav cart count
+                     } else {
+                          showTranslatedAlert("error_adding_cart", { error: data.error || getTranslation('error_unknown') });
+                     }
+                 } catch (error) {
+                      showTranslatedAlert("error_adding_cart");
+                     console.error("Add to cart error:", error);
+                 } finally {
+                      button.disabled = false;
+                      button.classList.remove('opacity-50');
+                 }
+             }
+        });
+
+        // --- Cart Count Update (copied from index.html) ---
+        async function updateCartCount() {
+             try {
+                 const res = await fetch(`${API_BASE_PATH}cart.php`);
+                 const cart = await res.json();
+                 const count = Array.isArray(cart) ? cart.reduce((acc, item) => acc + (item.quantity || 0), 0) : 0;
+                 const cartCountElem = document.getElementById("cart-count");
+                 if (cartCountElem) {
+                    cartCountElem.textContent = count > 0 ? count : "";
+                    cartCountElem.style.display = count > 0 ? 'inline-block' : 'none';
+                 }
+             } catch (error) {
+                 console.error("Failed to update cart count:", error);
+             }
+        }
+
+        // --- Card Rendering Function (copied from index.html) ---
+        function renderProductCards(products, container) {
+             const lang = getLanguage();
+             products.forEach((product) => {
+                 const badges = [];
+                 if (product.promotion == 1) badges.push(`<span class="badge badge-success">${getTranslation('promo_badge')}</span>`);
+                 if (product.new == 1) badges.push(`<span class="badge badge-warning">${getTranslation('new_badge')}</span>`);
+                 const imageUrl = product.images && product.images.length > 0 ? product.images[0] : "https://via.placeholder.com/300";
+                 const productName = product.name;
+                 const productPrice = parseFloat(product.price || 0);
+
+                  let sizeSelectHTML = '';
+                  if (product.sizes && product.sizes.length > 0) {
+                      sizeSelectHTML = `<select class="size-select border border-gray-300 rounded px-2 py-1 flex-1 mb-2" aria-label="${getTranslation('choose_size')}"><option value="" disabled selected data-lang="choose_size">${getTranslation('choose_size')}</option>${product.sizes.map(size => `<option value="${size}">${size}</option>`).join("")}</select>`;
+                  }
+                  let colorSelectHTML = '';
+                  if (product.colors && product.colors.length > 0) {
+                      colorSelectHTML = `<select class="color-select border border-gray-300 rounded px-2 py-1 flex-1 mb-2" aria-label="${getTranslation('choose_color')}"><option value="" disabled selected data-lang="choose_color">${getTranslation('choose_color')}</option>${product.colors.map(color => `<option value="${color}">${getTranslatedColorName(color)}</option>`).join("")}</select>`;
+                  }
+                  const quantityInputHTML = `<input type="number" min="1" value="1" class="quantity-input border border-gray-300 rounded px-2 py-1 mb-2 w-full" aria-label="${getTranslation('quantity')}" />`;
+
+                 const card = document.createElement("div");
+                 card.className = "product-card bg-white rounded-lg shadow-sm overflow-hidden flex flex-col";
+                 card.innerHTML = `
+                    <a href="product.html?id=${product.id}" class="block">
+                        <div class="image-container">
+                            <img src="${imageUrl}" alt="${productName}" loading="lazy" />
+                            <div class="absolute top-2 ltr:right-2 rtl:left-2 flex flex-col gap-1">${badges.join("")}</div>
+                        </div>
+                        <h3 class="font-semibold text-lg mt-3 px-4">${productName}</h3>
+                    </a>
+                    <div class="p-4 mt-auto">
+                        <p class="text-blue-700 font-bold mb-2" data-lang-dynamic="price_dzd" data-price="${productPrice}">${productPrice.toFixed(2)} DZD</p>
+                        <div class="flex flex-col sm:flex-row sm:space-x-2 rtl:sm:space-x-reverse">${sizeSelectHTML}${colorSelectHTML}</div>
+                        ${quantityInputHTML}
+                         <div class="mt-2 flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2 rtl:sm:space-x-reverse">
+                           <button data-id="${product.id}" class="add-to-cart bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition flex-1 whitespace-nowrap" aria-label="${getTranslation('add_to_cart')} ${productName}">
+                             <span data-lang="add_to_cart">Ajouter au panier</span>
+                           </button>
+                           <a href="product.html?id=${product.id}" class="bg-blue-700 text-white px-4 py-2 rounded hover:bg-blue-800 transition flex-1 text-center whitespace-nowrap">
+                             <span data-lang="details">Détails</span>
+                           </a>
+                         </div>
+                    </div>
+                 `;
+                 container.appendChild(card);
+             });
+             applyLanguage(getLanguage()); // Translate static text in newly added cards
+         }
+
+      // --- Initial Load ---
+      document.addEventListener("DOMContentLoaded", async () => {
+         syncSearchInputs(); // Sync search inputs on load
+
+         // Set initial page from URL parameter if present
+         const params = new URLSearchParams(window.location.search);
+         currentPage = parseInt(params.get('page')) || 1;
+         // Set initial sort from URL param
+         const initialSort = params.get('sort');
+         if (initialSort && sortSelect) sortSelect.value = initialSort;
+
+
+        allProducts = await fetchProducts();
+        allCategories = await fetchCategories(); // Fetch and store categories
+
+        populateCategoryFilterDropdown(); // Populate filter dropdown
+
+        renderProducts(); // Initial render based on fetched data and URL params
+        updateCartCount();
+      });
+
+        // --- Language Change Listener ---
+       window.addEventListener('languageChange', async (event) => {
+           // Repopulate category dropdown with translated "All" option
+           populateCategoryFilterDropdown();
+           // Re-render products to update button text, aria-labels, badges etc.
+           renderProducts();
+       });
+
+    </script>
+  </body>
+</html>

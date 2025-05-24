@@ -1,0 +1,122 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-lang="login_title">Connexion - Amina Shop DZ</title>
+    <link href="assets/css/style.css?v=1" rel="stylesheet">
+    <script src="assets/js/translations.js?v=1"></script>
+    <script src="assets/js/language.js?v=1"></script>
+</head>
+<body class="font-latin bg-gray-100 flex items-center justify-center h-screen">
+    <div class="bg-white p-8 rounded shadow-lg w-full max-w-md">
+        <h1 class="text-2xl font-bold mb-6 text-center" data-lang="admin_login">Connexion Admin</h1>
+        <div id="notification-area" class="fixed top-4 right-4 z-50"></div>
+        <div id="error-message" class="hidden p-4 mb-4 text-red-700 bg-red-100 rounded"></div>
+        <form id="login-form">
+            <div class="mb-4">
+                <label for="username" class="block text-sm font-medium" data-lang="username">Nom d'utilisateur</label>
+                <input type="text" id="username" name="username" class="p-2 border rounded w-full" required data-lang="username" placeholder="Nom d'utilisateur">
+            </div>
+            <div class="mb-4">
+                <label for="password" class="block text-sm font-medium" data-lang="password">Mot de passe</label>
+                <input type="password" id="password" name="password" class="p-2 border rounded w-full" required data-lang="password" placeholder="Mot de passe">
+            </div>
+            <button type="submit" class="btn btn-primary w-full" data-lang="login">Se connecter</button>
+        </form>
+        <div class="mt-4 text-center lang-switcher">
+            <button data-lang="fr" class="px-2 py-1 lang-active">Français</button>
+            <button data-lang="ar" class="px-2 py-1">العربية</button>
+        </div>
+    </div>
+    <script>
+        async function login(username, password) {
+            try {
+                const response = await fetch('api/login.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include', // Inclure les cookies de session
+                    body: JSON.stringify({ username, password })
+                });
+                if (!response.ok) {
+                    throw new Error(await response.text());
+                }
+                return await response.json();
+            } catch (e) {
+                throw e;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('login-form');
+            const errorMessage = document.getElementById('error-message');
+            const urlParams = new URLSearchParams(window.location.search);
+
+            if (urlParams.get('error') === 'unauthorized') {
+                errorMessage.textContent = getTranslation('unauthorized_access');
+                errorMessage.classList.remove('hidden');
+            }
+
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const username = document.getElementById('username').value;
+                const password = document.getElementById('password').value;
+
+                try {
+                    const response = await login(username, password);
+                    if (response.success) {
+                        window.location.href = 'admin.php';
+                    } else {
+                        errorMessage.textContent = getTranslation('login_failed', { message: response.error || 'Invalid credentials' });
+                        errorMessage.classList.remove('hidden');
+                    }
+                } catch (e) {
+                    errorMessage.textContent = getTranslation('login_failed', { message: e.message });
+                    errorMessage.classList.remove('hidden');
+                }
+            });
+
+            applyLanguage(getLanguage());
+        });
+    </script>
+</body>
+</html>

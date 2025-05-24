@@ -1,0 +1,349 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Détails du produit - Amina Shop DZ</title>
+  <meta name="description" content="Découvrez les détails des produits d'Amina Shop DZ. Choisissez taille, couleur et ajoutez au panier !" />
+  <meta name="keywords" content="détails produit, boutique en ligne Algérie, Amina Shop DZ" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/swiper/swiper-bundle.min.css" />
+  <style>
+    body {
+      font-family: 'Roboto', sans-serif;
+    }
+    .swiper-container {
+      padding-bottom: 40px;
+    }
+    .swiper-button-next,
+    .swiper-button-prev {
+      color: #2563eb;
+    }
+    .swiper-pagination-bullet-active {
+      background: #2563eb;
+    }
+    .image-container {
+      position: relative;
+      width: 100%;
+      padding-top: 100%;
+      background-color: #f5f5f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .image-container img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .skeleton {
+      background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+      background-size: 200% 100%;
+      animation: skeleton-loading 1.5s infinite;
+    }
+    @keyframes skeleton-loading {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.4rem;
+      border-radius: 0.25rem;
+      font-size: 0.7rem;
+      font-weight: 500;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      z-index: 10;
+    }
+    .badge-success {
+      background-color: #d1fae5;
+      color: #065f46;
+    }
+    .badge-warning {
+      background-color: #fef3c7;
+      color: #92400e;
+    }
+    @media (max-width: 640px) {
+      .badge {
+        font-size: 0.65rem;
+        padding: 0.15rem 0.3rem;
+      }
+    }
+  </style>
+</head>
+<body class="bg-white text-gray-800">
+  <!-- Navigation Bar -->
+  <nav class="bg-blue-700 text-white">
+    <div class="container mx-auto flex justify-between items-center p-4">
+      <a href="index.html" class="text-2xl font-bold">Amina Shop DZ</a>
+      <div class="flex items-center space-x-4">
+        <div class="relative hidden md:block">
+          <input type="text" id="search" placeholder="Rechercher un produit..." class="pl-10 pr-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="Rechercher un produit">
+          <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+        </div>
+        <ul class="hidden md:flex space-x-6">
+          <li><a href="index.html" class="hover:text-gray-300">Accueil</a></li>
+          <li><a href="catalog.html" class="hover:text-gray-300">Catalogue</a></li>
+          <li><a href="cart.html" class="hover:text-gray-300"><i class="fas fa-shopping-cart"></i> Panier <span id="cart-count" class="ml-1 bg-red-600 text-white rounded-full px-2 text-xs"></span></a></li>
+          <li><a href="admin.html" class="hover:text-gray-300">Admin</a></li>
+        </ul>
+        <div class="md:hidden">
+          <button id="menu-btn" class="focus:outline-none" aria-label="Ouvrir le menu">
+            <i class="fas fa-bars text-xl"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div id="mobile-menu" class="hidden bg-blue-700 text-white px-4 py-2 md:hidden">
+    <div class="relative mb-4">
+      <input type="text" id="mobile-search" placeholder="Rechercher un produit..." class="pl-10 pr-4 py-2 rounded-lg border border-gray-300 w-full focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="Rechercher un produit">
+      <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+    </div>
+    <a href="index.html" class="block py-2 hover:text-gray-300">Accueil</a>
+    <a href="catalog.html" class="block py-2 hover:text-gray-300">Catalogue</a>
+    <a href="cart.html" class="block py-2 hover:text-gray-300">Panier</a>
+    <a href="admin.html" class="block py-2 hover:text-gray-300">Admin</a>
+  </div>
+
+  <!-- Product Details -->
+  <section class="container mx-auto py-12">
+    <div id="product-details-loading" class="max-w-4xl mx-auto flex flex-col md:flex-row space-y-6 md:space-y-0 md:space-x-6">
+      <div class="skeleton h-96 md:w-1/2 rounded-md"></div>
+      <div class="md:w-1/2 space-y-4">
+        <div class="skeleton h-8 w-3/4 rounded"></div>
+        <div class="skeleton h-6 w-1/2 rounded"></div>
+        <div class="skeleton h-16 w-full rounded"></div>
+        <div class="skeleton h-10 w-1/3 rounded"></div>
+      </div>
+    </div>
+    <div id="product-details" class="max-w-4xl mx-auto bg-white rounded-lg shadow-md p-6 flex flex-col md:flex-row space-y-6 md:space-y-0 md:space-x-6 hidden"></div>
+  </section>
+
+  <script src="https://unpkg.com/swiper/swiper-bundle.min.js"></script>
+  <script>
+    // Mobile menu toggle
+    const menuBtn = document.getElementById('menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    menuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    // Search redirect
+    function handleSearch(inputId) {
+      const searchInput = document.getElementById(inputId);
+      searchInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter' && searchInput.value.trim()) {
+          window.location.href = `catalog.html?search=${encodeURIComponent(searchInput.value.trim())}`;
+        }
+      });
+    }
+    handleSearch('search');
+    handleSearch('mobile-search');
+
+    // Get product ID from URL
+    function getProductId() {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('id');
+    }
+
+    // Fetch product details
+    async function fetchProduct(id) {
+      try {
+        const res = await fetch(`api/products.php?id=${id}`);
+        if (!res.ok) throw new Error('Produit non trouvé');
+        const product = await res.json();
+        return product;
+      } catch (error) {
+        console.error('Failed to fetch product:', error);
+        return null;
+      }
+    }
+
+    // Render product details
+    function renderProduct(product) {
+      if (!product) {
+        document.getElementById('product-details').innerHTML = '<p>Produit non trouvé.</p>';
+        document.getElementById('product-details-loading').classList.add('hidden');
+        document.getElementById('product-details').classList.remove('hidden');
+        return;
+      }
+      const container = document.getElementById('product-details');
+      container.innerHTML = '';
+
+      // Images slider
+      const badges = [];
+      if (product.promotion == 1) {
+        badges.push('<span class="badge badge-success">Promo</span>');
+      }
+      if (product.new == 1) {
+        badges.push('<span class="badge badge-warning">Nouveau</span>');
+      }
+      const imagesDiv = document.createElement('div');
+      imagesDiv.className = 'swiper-container md:w-1/2';
+      imagesDiv.innerHTML = `
+        <div class="swiper-wrapper">
+          ${product.images && product.images.length > 0 ? product.images.map(img => `
+            <div class="swiper-slide">
+              <div class="image-container">
+                <img src="${img}" alt="${product.name}" width="100%" height="384" loading="lazy" />
+                <div class="absolute top-2 right-2 flex flex-col gap-1">
+                  ${badges.join('')}
+                </div>
+              </div>
+            </div>
+          `).join('') : `
+            <div class="swiper-slide">
+              <div class="image-container">
+                <img src="" alt="${product.name}" width="100%" height="384" loading="lazy" />
+                <div class="absolute top-2 right-2 flex flex-col gap-1">
+                  ${badges.join('')}
+                </div>
+              </div>
+            </div>
+          `}
+        </div>
+        <div class="swiper-pagination"></div>
+        <div class="swiper-button-prev"></div>
+        <div class="swiper-button-next"></div>
+      `;
+      container.appendChild(imagesDiv);
+
+      // Info div
+      const infoDiv = document.createElement('div');
+      infoDiv.className = 'md:w-1/2 flex flex-col';
+      infoDiv.innerHTML = `
+        <h1 class="text-3xl font-bold mb-4">${product.name}</h1>
+        <p class="text-blue-700 text-2xl font-bold mb-4">${product.price} DZD</p>
+        <p class="mb-4">${product.description || ''}</p>
+        <label class="font-semibold mb-1" for="sizes-select">Tailles :</label>
+        <select id="sizes-select" class="border border-gray-300 rounded px-3 py-1 mb-4" aria-label="Choisir la taille">
+          ${product.sizes && product.sizes.length > 0 ? product.sizes.map(size => `<option value="${size}">${size}</option>`).join('') : '<option>Unique</option>'}
+        </select>
+        <label class="font-semibold mb-1" for="colors-select">Couleurs :</label>
+        <select id="colors-select" class="border border-gray-300 rounded px-3 py-1 mb-4" aria-label="Choisir la couleur">
+          ${product.colors && product.colors.length > 0 ? product.colors.map(color => `<option value="${color}">${color}</option>`).join('') : '<option>Unique</option>'}
+        </select>
+        <label class="font-semibold mb-1" for="quantity-input">Quantité :</label>
+        <input id="quantity-input" type="number" min="1" value="1" class="border border-gray-300 rounded px-3 py-1 mb-4 w-20" aria-label="Quantité" />
+        <button id="add-to-cart" class="bg-green-600 text-white px-6 py-3 rounded hover:bg-green-700 transition" aria-label="Ajouter ${product.name} au panier">Ajouter au panier</button>
+      `;
+      container.appendChild(infoDiv);
+
+      // Initialize Swiper
+      new Swiper(imagesDiv, {
+        slidesPerView: 1,
+        pagination: { el: '.swiper-pagination', clickable: true },
+        navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' },
+        loop: product.images && product.images.length > 1,
+        a11y: {
+          enabled: true,
+          prevSlideMessage: 'Image précédente',
+          nextSlideMessage: 'Image suivante',
+          paginationBulletMessage: 'Aller à l\'image {{index}}',
+        },
+      });
+
+      // Add to cart handler
+      document.getElementById('add-to-cart').addEventListener('click', async () => {
+        try {
+          const selectedSize = document.getElementById('sizes-select').value;
+          const selectedColor = document.getElementById('colors-select').value;
+          const quantity = parseInt(document.getElementById('quantity-input').value) || 1;
+          const res = await fetch('api/cart.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: product.id, size: selectedSize, color: selectedColor, quantity })
+          });
+          const data = await res.json();
+          console.log('Add to cart response:', data);
+          if (data.success) {
+            alert('Produit ajouté au panier');
+            updateCartCount();
+          } else {
+            alert('Erreur lors de l\'ajout au panier');
+          }
+        } catch (error) {
+          alert('Erreur lors de l\'ajout au panier');
+          console.error(error);
+        }
+      });
+
+      document.getElementById('product-details-loading').classList.add('hidden');
+      document.getElementById('product-details').classList.remove('hidden');
+    }
+
+    // Cart count update
+    async function updateCartCount() {
+      try {
+        const res = await fetch('api/cart.php');
+        const cart = await res.json();
+        const count = cart.reduce((acc, item) => acc + item.quantity, 0);
+        const cartCountElem = document.getElementById('cart-count');
+        cartCountElem.textContent = count > 0 ? count : '';
+      } catch (error) {
+        console.error('Failed to update cart count:', error);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const productId = getProductId();
+      if (!productId) {
+        document.getElementById('product-details').innerHTML = '<p>Produit non trouvé.</p>';
+        document.getElementById('product-details-loading').classList.add('hidden');
+        document.getElementById('product-details').classList.remove('hidden');
+        return;
+      }
+      const product = await fetchProduct(productId);
+      renderProduct(product);
+      updateCartCount();
+    });
+  </script>
+</body>
+</html>

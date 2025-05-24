@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title data-lang="cart_title">Panier - Amina Shop DZ</title>
+  <meta name="description" content="Gérez votre panier chez Amina Shop DZ. Ajoutez, modifiez ou passez votre commande avec paiement à la livraison !" />
+  <meta name="keywords" content="panier, commande en ligne, Amina Shop DZ" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Roboto', sans-serif; }
+    .card { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.02); transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.03); }
+    .btn { transition: all 0.2s ease; }
+    .btn-primary { background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); color: white; }
+    .btn-primary:hover { background: linear-gradient(135deg, #4338ca 0%, #6d28d9 100%); }
+    .btn-danger { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white; }
+    .btn-danger:hover { background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%); }
+    .table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .input-focus:focus { border-color: #818cf8; box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.2); }
+    .cart-item .image-container { width: 60px; height: 60px; background-color: #f5f5f5; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .cart-item img { width: 100%; height: 100%; object-fit: contain; border-radius: 0.25rem; }
+    .quantity-input { width: 80px; }
+    .skeleton { background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%); background-size: 200% 100%; animation: skeleton-loading 1.5s infinite; }
+    @keyframes skeleton-loading { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+      /* RTL Specific Styles */
+      .rtl .text-left { text-align: right; }
+      .rtl .text-right { text-align: left; }
+      .rtl .text-center { text-align: center; }
+      .rtl .ml-1 { margin-left: 0; margin-right: 0.25rem; }
+      .rtl .mr-1 { margin-right: 0; margin-left: 0.25rem; }
+      .rtl .ml-2 { margin-left: 0; margin-right: 0.5rem; }
+      .rtl .mr-2 { margin-right: 0; margin-left: 0.5rem; }
+      .rtl .ml-4 { margin-left: 0; margin-right: 1rem; }
+      .rtl .pl-10 { padding-left: 0; padding-right: 2.5rem; }
+      .rtl .pr-4 { padding-right: 0; padding-left: 1rem; }
+      .rtl .px-4 { padding-left: 1rem; padding-right: 1rem; }
+      .rtl .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+      .rtl .left-3 { left: auto; right: 0.75rem; }
+      .rtl .space-x-2 > :not([hidden]) ~ :not([hidden]) { margin-right: 0.5rem; margin-left: 0; }
+      .rtl .space-x-3 > :not([hidden]) ~ :not([hidden]) { margin-right: 0.75rem; margin-left: 0; }
+      .rtl .space-x-4 > :not([hidden]) ~ :not([hidden]) { margin-right: 1rem; margin-left: 0; }
+      .rtl .space-x-6 > :not([hidden]) ~ :not([hidden]) { margin-right: 1.5rem; margin-left: 0; }
+      .rtl .md\:flex-row { flex-direction: row; }
+      .rtl .md\:justify-between { justify-content: space-between; }
+      .rtl .justify-end { justify-content: flex-start; }
+      .rtl .flex-row-reverse { flex-direction: row-reverse; }
+      .rtl th[scope="col"], .rtl td { text-align: right; }
+      .rtl th[scope="col"].text-right, .rtl td.text-right { text-align: left; }
+      .rtl .items-center { align-items: center; }
+  </style>
+</head>
+<body class="bg-white text-gray-800">
+  <!-- Navigation Bar -->
+   <nav class="bg-blue-700 text-white">
+      <div class="container mx-auto flex justify-between items-center p-4">
+        <a href="index.html" class="text-2xl font-bold" data-lang="amina_shop_dz">Amina Shop DZ</a>
+        <div class="flex items-center space-x-4 rtl:space-x-reverse">
+          <div class="relative hidden md:block">
+            <input type="text" id="search" data-lang="search_placeholder" placeholder="Rechercher un produit..." class="ltr:pl-10 rtl:pr-10 ltr:pr-4 rtl:pl-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800" aria-label="Rechercher un produit" />
+            <i class="fas fa-search absolute ltr:left-3 rtl:right-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+          </div>
+          <ul class="hidden md:flex space-x-6 rtl:space-x-reverse">
+            <li><a href="index.html" class="hover:text-gray-300" data-lang="home">Accueil</a></li>
+            <li><a href="catalog.html" class="hover:text-gray-300" data-lang="catalog">Catalogue</a></li>
+            <li>
+              <a href="cart.html" class="hover:text-gray-300">
+                <i class="fas fa-shopping-cart"></i> <span data-lang="cart">Panier</span>
+                <span id="cart-count" class="ltr:ml-1 rtl:mr-1 bg-red-600 text-white rounded-full px-2 text-xs"></span>
+              </a>
+            </li>
+            <li><a href="admin.html" class="hover:text-gray-300" data-lang="admin">Admin</a></li>
+          </ul>
+           <!-- Language Switcher -->
+           <div class="lang-switcher flex items-center space-x-2 rtl:space-x-reverse ltr:ml-4 rtl:mr-4">
+             <button data-lang="fr" class="text-sm px-2 py-1 rounded hover:bg-blue-600 transition">Français</button>
+             <span class="text-blue-300">|</span>
+             <button data-lang="ar" class="text-sm px-2 py-1 rounded hover:bg-blue-600 transition">العربية</button>
+           </div>
+          <div class="md:hidden">
+            <button id="menu-btn" class="focus:outline-none" aria-label="Ouvrir le menu">
+              <i class="fas fa-bars text-xl"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+  <!-- Mobile Menu -->
+   <div id="mobile-menu" class="hidden bg-blue-700 text-white px-4 py-2 md:hidden">
+      <div class="relative mb-4">
+        <input type="text" id="mobile-search" data-lang="search_placeholder" placeholder="Rechercher un produit..." class="ltr:pl-10 rtl:pr-10 ltr:pr-4 rtl:pl-4 py-2 rounded-lg border border-gray-300 w-full focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800" aria-label="Rechercher un produit" />
+        <i class="fas fa-search absolute ltr:left-3 rtl:right-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+      </div>
+      <a href="index.html" class="block py-2 hover:text-gray-300" data-lang="home">Accueil</a>
+      <a href="catalog.html" class="block py-2 hover:text-gray-300" data-lang="catalog">Catalogue</a>
+      <a href="cart.html" class="block py-2 hover:text-gray-300" data-lang="cart">Panier</a>
+      <a href="admin.html" class="block py-2 hover:text-gray-300" data-lang="admin">Admin</a>
+       <!-- Mobile Language Switcher -->
+       <div class="lang-switcher flex items-center space-x-2 rtl:space-x-reverse mt-2">
+           <button data-lang="fr" class="text-sm px-2 py-1 rounded hover:bg-blue-600 transition">Français</button>
+           <span class="text-blue-300">|</span>
+           <button data-lang="ar" class="text-sm px-2 py-1 rounded hover:bg-blue-600 transition">العربية</button>
+       </div>
+    </div>
+
+  <!-- Main Content -->
+  <main class="container mx-auto p-4 md:p-6">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+      <div>
+        <h1 class="text-2xl md:text-3xl font-bold text-gray-800" data-lang="your_cart">Votre Panier</h1>
+        <p class="text-gray-600" data-lang="manage_items_before_order">Gérez vos articles avant de passer commande</p>
+      </div>
+    </div>
+    <div class="card bg-white rounded-lg shadow-sm overflow-hidden mb-8">
+      <div class="bg-indigo-700 text-white px-6 py-4">
+        <h2 class="text-xl font-bold flex items-center">
+          <i class="fas fa-shopping-cart ltr:mr-2 rtl:ml-2"></i>
+          <span data-lang="items_in_cart">Articles dans le panier</span>
+        </h2>
+      </div>
+      <div class="p-4">
+        <!-- Loading Skeleton -->
+        <div id="cart-items-loading" class="space-y-4">
+          <div class="skeleton h-16 rounded-md"></div>
+          <div class="skeleton h-16 rounded-md"></div>
+        </div>
+        <!-- Cart Table -->
+        <div class="table-responsive hidden" id="cart-items-container">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th scope="col" class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-medium text-gray-500 uppercase tracking-wider" data-lang="product">Produit</th>
+                <th scope="col" class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-medium text-gray-500 uppercase tracking-wider" data-lang="size">Taille</th>
+                <th scope="col" class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-medium text-gray-500 uppercase tracking-wider" data-lang="color">Couleur</th>
+                <th scope="col" class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-medium text-gray-500 uppercase tracking-wider" data-lang="price">Prix</th>
+                <th scope="col" class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-medium text-gray-500 uppercase tracking-wider" data-lang="quantity">Quantité</th>
+                <th scope="col" class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-medium text-gray-500 uppercase tracking-wider" data-lang="total">Total</th>
+                <th scope="col" class="px-6 py-3 ltr:text-right rtl:text-left text-xs font-medium text-gray-500 uppercase tracking-wider" data-lang="actions">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="cart-items" class="bg-white divide-y divide-gray-200">
+                <!-- Cart items populated by JS -->
+            </tbody>
+          </table>
+        </div>
+         <!-- Cart Total -->
+         <div class="flex justify-end items-center mt-6 px-6">
+             <div class="text-lg font-semibold text-gray-800">
+                 <span data-lang="cart_total_label">Total:</span>
+                 <span id="cart-total" class="ltr:ml-2 rtl:mr-2" data-lang-dynamic="price_dzd" data-price="0">0 DZD</span>
+             </div>
+         </div>
+      </div>
+    </div>
+
+    <!-- Order Form -->
+    <div id="order-form-container" class="hidden">
+      <div class="card bg-white rounded-lg shadow-sm overflow-hidden">
+        <div class="bg-indigo-700 text-white px-6 py-4">
+          <h2 class="text-xl font-bold flex items-center">
+            <i class="fas fa-file-invoice ltr:mr-2 rtl:ml-2"></i>
+            <span data-lang="place_order_title">Passer la commande</span>
+          </h2>
+        </div>
+        <div class="p-6">
+          <form id="order-form" class="space-y-5">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div>
+                <label for="name" class="block text-sm font-medium text-gray-700 mb-1" data-lang="full_name">Nom complet</label>
+                <input type="text" id="name" name="name" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none input-focus" aria-label="Nom complet">
+              </div>
+              <div>
+                <label for="address" class="block text-sm font-medium text-gray-700 mb-1" data-lang="address">Adresse</label>
+                <input type="text" id="address" name="address" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none input-focus" aria-label="Adresse">
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div>
+                <label for="wilaya" class="block text-sm font-medium text-gray-700 mb-1" data-lang="wilaya">Wilaya</label>
+                <select id="wilaya" name="wilaya" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none input-focus" aria-label="Sélectionner une wilaya">
+                  <option value="" disabled selected data-lang="select_wilaya">Sélectionner une wilaya</option>
+                  <option value="Adrar" data-lang="wilaya_adrar">01 - Adrar</option>
+                  <option value="Chlef" data-lang="wilaya_chlef">02 - Chlef</option>
+                  <option value="Laghouat">03 - Laghouat</option>
+                  <option value="Oum El Bouaghi">04 - Oum El Bouaghi</option>
+                  <option value="Batna">05 - Batna</option>
+                  <option value="Béjaïa">06 - Béjaïa</option>
+                  <option value="Biskra">07 - Biskra</option>
+                  <option value="Béchar">08 - Béchar</option>
+                  <option value="Blida">09 - Blida</option>
+                  <option value="Bouira">10 - Bouira</option>
+                  <option value="Tamanrasset">11 - Tamanrasset</option>
+                  <option value="Tébessa">12 - Tébessa</option>
+                  <option value="Tlemcen">13 - Tlemcen</option>
+                  <option value="Tiaret">14 - Tiaret</option>
+                  <option value="Tizi Ouzou">15 - Tizi Ouzou</option>
+                  <option value="Alger" data-lang="wilaya_alger">16 - Alger</option>
+                  <option value="Djelfa">17 - Djelfa</option>
+                  <option value="Jijel">18 - Jijel</option>
+                  <option value="Sétif">19 - Sétif</option>
+                  <option value="Saïda">20 - Saïda</option>
+                  <option value="Skikda">21 - Skikda</option>
+                  <option value="Sidi Bel Abbès">22 - Sidi Bel Abbès</option>
+                  <option value="Annaba">23 - Annaba</option>
+                  <option value="Guelma">24 - Guelma</option>
+                  <option value="Constantine">25 - Constantine</option>
+                  <option value="Médéa">26 - Médéa</option>
+                  <option value="Mostaganem">27 - Mostaganem</option>
+                  <option value="M'Sila">28 - M'Sila</option>
+                  <option value="Mascara">29 - Mascara</option>
+                  <option value="Ouargla">30 - Ouargla</option>
+                  <option value="Oran">31 - Oran</option>
+                  <option value="El Bayadh">32 - El Bayadh</option>
+                  <option value="Illizi">33 - Illizi</option>
+                  <option value="Bordj Bou Arréridj">34 - Bordj Bou Arréridj</option>
+                  <option value="Boumerdès">35 - Boumerdès</option>
+                  <option value="El Tarf">36 - El Tarf</option>
+                  <option value="Tindouf">37 - Tindouf</option>
+                  <option value="Tissemsilt">38 - Tissemsilt</option>
+                  <option value="El Oued">39 - El Oued</option>
+                  <option value="Khenchela">40 - Khenchela</option>
+                  <option value="Souk Ahras">41 - Souk Ahras</option>
+                  <option value="Tipaza">42 - Tipaza</option>
+                  <option value="Mila">43 - Mila</option>
+                  <option value="Aïn Defla">44 - Aïn Defla</option>
+                  <option value="Naâma">45 - Naâma</option>
+                  <option value="Aïn Témouchent">46 - Aïn Témouchent</option>
+                  <option value="Ghardaïa">47 - Ghardaïa</option>
+                  <option value="Relizane">48 - Relizane</option>
+                  <option value="Timimoun">49 - Timimoun</option>
+                  <option value="Bordj Badji Mokhtar">50 - Bordj Badji Mokhtar</option>
+                  <option value="Ouled Djellal">51 - Ouled Djellal</option>
+                  <option value="Béni Abbès">52 - Béni Abbès</option>
+                  <option value="In Salah">53 - In Salah</option>
+                  <option value="In Guezzam">54 - In Guezzam</option>
+                  <option value="Touggourt">55 - Touggourt</option>
+                  <option value="Djanet">56 - Djanet</option>
+                  <option value="El M'Ghair">57 - El M'Ghair</option>
+                  <option value="El Meniaa">58 - El Meniaa</option>
+                </select>
+              </div>
+              <div>
+                <label for="email_or_whatsapp" class="block text-sm font-medium text-gray-700 mb-1" data-lang="email_or_whatsapp">Email ou WhatsApp</label>
+                <input type="text" id="email_or_whatsapp" name="email_or_whatsapp" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none input-focus" aria-label="Email ou numéro WhatsApp">
+              </div>
+            </div>
+            <div>
+              <label for="phone" class="block text-sm font-medium text-gray-700 mb-1" data-lang="phone">Téléphone</label>
+              <input type="tel" id="phone" name="phone" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none input-focus" aria-label="Téléphone">
+            </div>
+            <div class="flex justify-end space-x-3 rtl:space-x-reverse pt-4">
+              <button type="button" id="cancel-order" class="btn bg-gray-200 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-300" data-lang="cancel" aria-label="Annuler la commande">Annuler</button>
+              <button type="submit" class="btn btn-primary px-6 py-2 rounded-lg flex items-center" aria-label="Passer la commande">
+                <i class="fas fa-check ltr:mr-2 rtl:ml-2"></i>
+                 <span data-lang="place_order_btn">Passer la commande</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="translations.js"></script>
+  <script src="language.js"></script>
+  <script>
+    const API_BASE_PATH = 'api/';
+
+    // Mobile menu toggle (existing)
+    const menuBtn = document.getElementById('menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    menuBtn?.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    // Search redirect (existing)
+    function handleSearch(inputId) {
+      const searchInput = document.getElementById(inputId);
+      searchInput?.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter' && searchInput.value.trim()) {
+          window.location.href = `catalog.html?search=${encodeURIComponent(searchInput.value.trim())}`;
+        }
+      });
+    }
+    handleSearch('search');
+    handleSearch('mobile-search');
+
+    // Cart Management
+    async function fetchCartItems() {
+      try {
+        const res = await fetch(`${API_BASE_PATH}cart.php`);
+        if (!res.ok) throw new Error('Failed to fetch cart items');
+        const items = await res.json();
+        console.log('Fetched cart items:', items);
+        return Array.isArray(items) ? items : [];
+      } catch (error) {
+        console.error('Error fetching cart items:', error);
+        return [];
+      }
+    }
+
+    function updateCartCount(items) {
+      const count = items.reduce((sum, item) => sum + (item.quantity || 0), 0);
+      const cartCount = document.getElementById('cart-count');
+       if (cartCount) {
+          cartCount.textContent = count > 0 ? count : '';
+          cartCount.style.display = count > 0 ? 'inline-block' : 'none';
+       }
+    }
+
+    async function renderCartItems() {
+        const items = await fetchCartItems();
+        const tbody = document.getElementById('cart-items');
+        const orderFormContainer = document.getElementById('order-form-container');
+        const loading = document.getElementById('cart-items-loading');
+        const container = document.getElementById('cart-items-container');
+        const lang = getLanguage(); // Get current language
+
+        tbody.innerHTML = ''; // Clear previous content
+
+        if (items.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7" class="px-6 py-4 text-center text-gray-500" data-lang="cart_empty">${getTranslation('cart_empty')}</td></tr>`;
+            updateDynamicText('#cart-total', 'price_dzd', { price: 0 });
+            orderFormContainer.classList.add('hidden');
+            updateCartCount(items);
+            loading.classList.add('hidden');
+            container.classList.remove('hidden');
+            return;
+        }
+
+        let total = 0;
+        items.forEach(item => {
+            const name = item.name || 'Produit inconnu';
+            const price = parseFloat(item.price || 0);
+            const image = item.image || 'https://via.placeholder.com/60';
+            const size = item.size || getTranslation('na'); // Use translated N/A
+            const color = item.color || getTranslation('na'); // Use translated N/A
+            // Color display needs improvement: ideally fetch the code or have a mapping
+            const colorDisplay = color !== getTranslation('na') ? getTranslatedColorName(color) : color;
+            const quantity = parseInt(item.quantity || 1);
+            const productId = item.product_id || item.id || 0;
+            const subtotal = price * quantity;
+            total += subtotal;
+
+            const row = document.createElement('tr');
+            row.className = 'cart-item';
+            row.innerHTML = `
+                <td class="px-6 py-4 whitespace-nowrap">
+                <div class="flex items-center">
+                    <div class="image-container">
+                    <img src="${image}" alt="${name}" loading="lazy">
+                    </div>
+                    <span class="ltr:ml-4 rtl:mr-4">${name}</span>
+                </div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">${size}</td>
+                <td class="px-6 py-4 whitespace-nowrap">${colorDisplay}</td>
+                 <td class="px-6 py-4 whitespace-nowrap">${price.toFixed(2)} DZD</td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                <input type="number" min="1" value="${quantity}" data-id="${productId}" data-size="${item.size || ''}" data-color="${item.color || ''}" class="quantity-input border border-gray-300 rounded-lg px-2 py-1 input-focus" aria-label="${getTranslation('quantity')}">
+                </td>
+                 <td class="px-6 py-4 whitespace-nowrap">${subtotal.toFixed(2)} DZD</td>
+                <td class="px-6 py-4 whitespace-nowrap ltr:text-right rtl:text-left">
+                <button class="remove-item text-red-600 hover:text-red-800" data-id="${productId}" data-size="${item.size || ''}" data-color="${item.color || ''}" aria-label="${getTranslation('delete')}">
+                                      <i class="fas fa-trash-alt"></i>
+                </button>
+              </td>
+            `;
+            tbody.appendChild(row);
+        });
+
+        updateDynamicText('#cart-total', 'price_dzd', { price: total.toFixed(2) });
+        orderFormContainer.classList.remove('hidden'); // Show form if items exist
+        updateCartCount(items);
+        loading.classList.add('hidden');
+        container.classList.remove('hidden');
+    }
+
+    async function updateCartItem(productId, size, color, quantity) {
+      // Prevent updating quantity to less than 1
+      if (quantity < 1) {
+           console.warn("Quantity cannot be less than 1. Resetting.");
+            // Optionally reset the input value in the DOM here if needed,
+            // or just rely on the re-render after successful update.
+            renderCartItems(); // Re-render to show original value if update fails
+            return;
+       }
+      try {
+        const res = await fetch(`${API_BASE_PATH}cart.php`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            product_id: parseInt(productId),
+            // Send empty string if size/color was 'N/A' or empty
+            size: size === getTranslation('na') ? '' : size,
+            color: color === getTranslation('na') ? '' : color,
+            quantity: parseInt(quantity)
+          })
+        });
+        const data = await res.json();
+        if (data.success) {
+          await renderCartItems(); // Re-render the cart on successful update
+        } else {
+           showTranslatedAlert('error_updating_cart', { error: data.error || getTranslation('error_unknown') });
+           await renderCartItems(); // Re-render to revert potential optimistic UI changes
+        }
+      } catch (error) {
+        console.error('Error updating cart item:', error);
+         showTranslatedAlert('error_updating_cart');
+         await renderCartItems(); // Re-render on error
+      }
+    }
+
+    async function removeCartItem(productId, size, color) {
+      try {
+        const res = await fetch(`${API_BASE_PATH}cart.php`, {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            product_id: parseInt(productId),
+             // Send empty string if size/color was 'N/A' or empty
+             size: size === getTranslation('na') ? '' : size,
+             color: color === getTranslation('na') ? '' : color
+          })
+        });
+        const data = await res.json();
+        if (data.success) {
+          await renderCartItems(); // Re-render the cart after successful removal
+        } else {
+           showTranslatedAlert('error_deleting_cart', { error: data.error || getTranslation('error_unknown') });
+        }
+      } catch (error) {
+        console.error('Error removing cart item:', error);
+         showTranslatedAlert('error_deleting_cart');
+      }
+    }
+
+    async function submitOrder(form) {
+      const items = await fetchCartItems(); // Fetch current items to ensure consistency
+      if (items.length === 0) {
+        showTranslatedAlert('cart_is_empty_alert');
+        return;
+      }
+
+      const formData = new FormData(form);
+      const data = {
+        // user_id: null, // Assuming guest checkout for now
+        name: formData.get('name'),
+        address: formData.get('address'),
+        wilaya: formData.get('wilaya'),
+        email_or_whatsapp: formData.get('email_or_whatsapp'), // Field name matches form
+        phone: formData.get('phone'),
+        items: items.map(item => ({
+          product_id: item.product_id || item.id, // Ensure correct ID field
+          quantity: item.quantity,
+          price: item.price, // Send price at time of order
+          size: item.size === getTranslation('na') ? '' : item.size,
+          color: item.color === getTranslation('na') ? '' : item.color
+        }))
+      };
+
+       // Basic validation (add more as needed)
+       if (!data.name || !data.address || !data.wilaya || !data.email_or_whatsapp || !data.phone) {
+           alert("Veuillez remplir tous les champs obligatoires."); // Simple validation alert
+           return;
+       }
+
+       const submitButton = form.querySelector('button[type="submit"]');
+       submitButton.disabled = true;
+       submitButton.classList.add('opacity-50');
+
+      try {
+        const res = await fetch(`${API_BASE_PATH}orders.php`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        const result = await res.json();
+        if (result.success && result.order_id) {
+          showTranslatedAlert('order_success', { order_id: result.order_id });
+          form.reset(); // Clear the form
+          document.getElementById('order-form-container').classList.add('hidden'); // Hide form
+          await clearCart(); // Clear cart session/storage via API
+          await renderCartItems(); // Re-render empty cart
+        } else {
+           showTranslatedAlert('order_error', { error: result.error || getTranslation('error_unknown') });
+        }
+      } catch (error) {
+        console.error('Error submitting order:', error);
+         showTranslatedAlert('order_error');
+      } finally {
+          submitButton.disabled = false;
+          submitButton.classList.remove('opacity-50');
+      }
+    }
+
+    async function clearCart() {
+      try {
+         // Assumes DELETE request to cart.php without body clears the cart
+        await fetch(`${API_BASE_PATH}cart.php`, { method: 'DELETE' });
+      } catch (error) {
+        console.error('Error clearing cart:', error);
+        // Don't necessarily show an alert, clearing is often silent on success
+      }
+    }
+
+    // --- Event Listeners ---
+    const cartItemsTbody = document.getElementById('cart-items');
+    if (cartItemsTbody) {
+        cartItemsTbody.addEventListener('change', e => {
+          if (e.target.classList.contains('quantity-input')) {
+            const input = e.target;
+            const productId = input.dataset.id;
+            const size = input.dataset.size;
+            const color = input.dataset.color;
+            const quantity = parseInt(input.value);
+
+            if (!isNaN(quantity) && quantity >= 1) {
+              // Debounce or throttle this if needed, but for now update directly
+              updateCartItem(productId, size, color, quantity);
+            } else {
+               // Reset to 1 if invalid value entered
+               input.value = 1;
+               // Optionally alert user or just update
+               // showTranslatedAlert('quantity_min_1'); // Need translation key
+               updateCartItem(productId, size, color, 1);
+            }
+          }
+        });
+
+        cartItemsTbody.addEventListener('click', e => {
+          const removeButton = e.target.closest('.remove-item');
+          if (removeButton) {
+            const productId = removeButton.dataset.id;
+            const size = removeButton.dataset.size;
+            const color = removeButton.dataset.color;
+            // Optional: Add a confirmation dialog here
+            removeCartItem(productId, size, color);
+          }
+        });
+    }
+
+    const orderForm = document.getElementById('order-form');
+    orderForm?.addEventListener('submit', e => {
+      e.preventDefault();
+      submitOrder(e.target);
+    });
+
+    const cancelOrderButton = document.getElementById('cancel-order');
+    cancelOrderButton?.addEventListener('click', () => {
+      orderForm?.reset();
+      document.getElementById('order-form-container')?.classList.add('hidden');
+    });
+
+    // --- Initial Load ---
+    document.addEventListener('DOMContentLoaded', () => {
+      renderCartItems(); // Initial render
+    });
+
+     // --- Language Change Listener ---
+    window.addEventListener('languageChange', (event) => {
+        // Re-render the cart items to update any translatable text like "N/A" or color names
+        renderCartItems();
+        // Re-translate wilaya names (if static)
+        const wilayaSelect = document.getElementById('wilaya');
+        if (wilayaSelect) {
+             wilayaSelect.querySelectorAll('option').forEach(option => {
+                 const langKey = option.dataset.lang;
+                 if (langKey) {
+                     option.textContent = getTranslation(langKey) || option.textContent;
+                 }
+             });
+        }
+    });
+
+  </script>
+</body>
+</html>

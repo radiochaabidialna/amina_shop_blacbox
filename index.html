@@ -1,0 +1,834 @@
+<!-- @format -->
+
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Amina Shop DZ - Boutique en ligne</title>
+    <meta
+      name="description"
+      content="Amina Shop DZ - Boutique en ligne de vêtements en Algérie avec paiement à la livraison. Découvrez nos nouveautés et promotions !"
+    />
+    <meta
+      name="keywords"
+      content="boutique en ligne, vêtements Algérie, paiement à la livraison, Amina Shop DZ"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/swiper/swiper-bundle.min.css"
+    />
+    <style>
+      body {
+        font-family: "Roboto", sans-serif;
+      }
+      .product-card {
+        transition: transform 0.2s ease-in-out;
+        position: relative;
+      }
+      .product-card:hover {
+        transform: scale(1.05);
+      }
+      .image-container {
+        position: relative;
+        width: 100%;
+        padding-top: 100%; /* Ratio 1:1 */
+        background-color: #f5f5f5; /* Fond neutre pour espaces vides */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .image-container img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain; /* Affiche l'image entière */
+      }
+      .skeleton {
+        background: linear-gradient(
+          90deg,
+          #f0f0f0 25%,
+          #e0e0e0 50%,
+          #f0f0f0 75%
+        );
+        background-size: 200% 100%;
+        animation: skeleton-loading 1.5s infinite;
+      }
+      @keyframes skeleton-loading {
+        0% {
+          background-position: 200% 0;
+        }
+        100% {
+          background-position: -200% 0;
+        }
+      }
+      /* Carousel Styles */
+      .carousel {
+        position: relative;
+        width: 100%;
+        height: 50vh;
+        overflow: hidden;
+        border-radius: 0.5rem;
+      }
+      .carousel-slide {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        transition: opacity 0.5s ease-in-out;
+        background-size: cover;
+        background-position: center;
+      }
+      .carousel-slide.active {
+        opacity: 1;
+      }
+      .carousel-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.4);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        color: white;
+        text-align: center;
+        padding: 1rem;
+      }
+      .carousel-btn {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        background: rgba(0, 0, 0, 0.5);
+        color: white;
+        padding: 0.75rem;
+        border: none;
+        cursor: pointer;
+        z-index: 10;
+        transition: background 0.3s ease;
+      }
+      .carousel-btn:hover {
+        background: rgba(0, 0, 0, 0.7);
+      }
+      .carousel-btn.prev {
+        left: 1rem;
+      }
+      .carousel-btn.next {
+        right: 1rem;
+      }
+      .carousel-dots {
+        position: absolute;
+        bottom: 1rem;
+        display: flex;
+        justify-content: center;
+        width: 100%;
+        gap: 0.5rem;
+      }
+      .carousel-dot {
+        width: 10px;
+        height: 10px;
+        background: rgba(255, 255, 255, 0.5);
+        border-radius: 50%;
+        cursor: pointer;
+        transition: background 0.3s ease;
+      }
+      .carousel-dot.active {
+        background: white;
+      }
+      /* Product and Category Styles */
+      .product-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+      .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+      }
+      .category-card {
+        position: relative;
+        overflow: hidden;
+        border-radius: 0.5rem;
+      }
+      .category-card img {
+        transition: transform 0.3s ease;
+      }
+      .category-card:hover img {
+        transform: scale(1.05);
+      }
+      .category-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        text-transform: uppercase;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.2rem 0.4rem;
+        border-radius: 0.25rem;
+        font-size: 0.7rem;
+        font-weight: 500;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        z-index: 10;
+      }
+      .badge-success {
+        background-color: #d1fae5;
+        color: #065f46;
+      }
+      .badge-warning {
+        background-color: #fef3c7;
+        color: #92400e;
+      }
+      /* Footer Styles */
+      .footer-link:hover {
+        color: #ffffff;
+      }
+      .social-icon {
+        transition: transform 0.3s ease;
+      }
+      .social-icon:hover {
+        transform: scale(1.2);
+      }
+      @media (max-width: 768px) {
+        .carousel {
+          height: 40vh;
+        }
+        .carousel-overlay h2 {
+          font-size: 1.5rem;
+        }
+        .carousel-overlay p {
+          font-size: 0.875rem;
+        }
+        .carousel-btn {
+          padding: 0.5rem;
+        }
+      }
+      @media (max-width: 640px) {
+        .carousel {
+          height: 30vh;
+        }
+        .carousel-overlay h2 {
+          font-size: 1.25rem;
+        }
+        .carousel-overlay p {
+          font-size: 0.75rem;
+        }
+        .badge {
+          font-size: 0.65rem;
+          padding: 0.15rem 0.3rem;
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-white text-gray-800">
+    <!-- Navigation Bar -->
+    <nav class="bg-blue-700 text-white">
+      <div class="container mx-auto flex justify-between items-center p-4">
+        <a href="index.html" class="text-2xl font-bold">Amina Shop DZ</a>
+        <div class="flex items-center space-x-4">
+          <div class="relative hidden md:block">
+            <input
+              type="text"
+              id="search"
+              placeholder="Rechercher un produit..."
+              class="pl-10 pr-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              aria-label="Rechercher un produit"
+            />
+            <i
+              class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
+            ></i>
+          </div>
+          <ul class="hidden md:flex space-x-6">
+            <li>
+              <a href="index.html" class="hover:text-gray-300">Accueil</a>
+            </li>
+            <li>
+              <a href="catalog.html" class="hover:text-gray-300">Catalogue</a>
+            </li>
+            <li>
+              <a href="cart.html" class="hover:text-gray-300"
+                ><i class="fas fa-shopping-cart"></i> Panier
+                <span
+                  id="cart-count"
+                  class="ml-1 bg-red-600 text-white rounded-full px-2 text-xs"
+                ></span
+              ></a>
+            </li>
+            <li><a href="admin.html" class="hover:text-gray-300">Admin</a></li>
+          </ul>
+          <div class="md:hidden">
+            <button
+              id="menu-btn"
+              class="focus:outline-none"
+              aria-label="Ouvrir le menu"
+            >
+              <i class="fas fa-bars text-xl"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div
+      id="mobile-menu"
+      class="hidden bg-blue-700 text-white px-4 py-2 md:hidden"
+    >
+      <div class="relative mb-4">
+        <input
+          type="text"
+          id="mobile-search"
+          placeholder="Rechercher un produit..."
+          class="pl-10 pr-4 py-2 rounded-lg border border-gray-300 w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+          aria-label="Rechercher un produit"
+        />
+        <i
+          class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
+        ></i>
+      </div>
+      <a href="index.html" class="block py-2 hover:text-gray-300">Accueil</a>
+      <a href="catalog.html" class="block py-2 hover:text-gray-300"
+        >Catalogue</a
+      >
+      <a href="cart.html" class="block py-2 hover:text-gray-300">Panier</a>
+      <a href="admin.html" class="block py-2 hover:text-gray-300">Admin</a>
+    </div>
+
+    <!-- Main Banner (Carrousel) -->
+    <section class="carousel">
+      <div
+        class="carousel-slide active"
+        style="
+          background-image: url('https://images.unsplash.com/photo-1555529669-22405a1335b0?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');
+        "
+      >
+        <div class="carousel-overlay">
+          <h2 class="text-3xl md:text-4xl font-bold mb-2">
+            Grande Vente d’Hiver
+          </h2>
+          <p class="text-lg md:text-xl mb-4">Jusqu’à -50% sur tout !</p>
+          <a
+            href="catalog.html"
+            class="btn bg-blue-700 text-white px-6 py-2 rounded-lg hover:bg-blue-800"
+            >Achetez Maintenant</a
+          >
+        </div>
+      </div>
+      <div
+        class="carousel-slide"
+        style="
+          background-image: url('https://images.unsplash.com/photo-1551488831-00ddcb6c6bd3?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');
+        "
+      >
+        <div class="carousel-overlay">
+          <h2 class="text-3xl md:text-4xl font-bold mb-2">
+            Nouvelles Arrivées
+          </h2>
+          <p class="text-lg md:text-xl mb-4">
+            Découvrez nos dernières collections
+          </p>
+          <a
+            href="catalog.html"
+            class="btn bg-blue-700 text-white px-6 py-2 rounded-lg hover:bg-blue-800"
+            >Voir la Collection</a
+          >
+        </div>
+      </div>
+      <div
+        class="carousel-slide"
+        style="
+          background-image: url('https://images.unsplash.com/photo-1567401893414-76b7b1e5a7a5?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');
+        "
+      >
+        <div class="carousel-overlay">
+          <h2 class="text-3xl md:text-4xl font-bold mb-2">Promo Exclusive</h2>
+          <p class="text-lg md:text-xl mb-4">Livraison gratuite dès 5000 DZD</p>
+          <a
+            href="catalog.html"
+            class="btn bg-blue-700 text-white px-6 py-2 rounded-lg hover:bg-blue-800"
+            >Profitez-en !</a
+          >
+        </div>
+      </div>
+      <button class="carousel-btn prev">
+        <i class="fas fa-chevron-left"></i>
+      </button>
+      <button class="carousel-btn next">
+        <i class="fas fa-chevron-right"></i>
+      </button>
+      <div class="carousel-dots">
+        <span class="carousel-dot active"></span>
+        <span class="carousel-dot"></span>
+        <span class="carousel-dot"></span>
+      </div>
+    </section>
+
+    <!-- Produits Phares -->
+    <section class="container mx-auto py-12">
+      <h2 class="text-2xl font-bold mb-6 text-center">Nos Produits Phares</h2>
+      <div
+        id="featured-products"
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+      ></div>
+      <div class="text-center mt-8">
+        <a
+          href="catalog.html"
+          class="btn bg-blue-700 text-white px-6 py-2 rounded-lg hover:bg-blue-800"
+          >Voir Tous les Produits</a
+        >
+      </div>
+    </section>
+
+    <!-- Nouveautés -->
+    <section class="container mx-auto py-12 bg-white">
+      <h2 class="text-2xl font-bold mb-6 text-center">Nouveautés</h2>
+      <div
+        id="new-products"
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+      ></div>
+      <div class="text-center mt-8">
+        <a
+          href="catalog.html?new=1"
+          class="btn bg-blue-700 text-white px-6 py-2 rounded-lg hover:bg-blue-800"
+          >Voir Toutes les Nouveautés</a
+        >
+      </div>
+    </section>
+
+    <!-- Promotions -->
+    <section class="container mx-auto py-12">
+      <h2 class="text-2xl font-bold mb-6 text-center">Promotions</h2>
+      <div
+        id="promo-products"
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+      ></div>
+      <div class="text-center mt-8">
+        <a
+          href="catalog.html?promotion=1"
+          class="btn bg-blue-700 text-white px-6 py-2 rounded-lg hover:bg-blue-800"
+          >Voir Toutes les Promotions</a
+        >
+      </div>
+    </section>
+
+    <!-- Catégories Populaires -->
+    <section class="bg-gray-100 py-12">
+      <div class="container mx-auto">
+        <h2 class="text-2xl font-bold mb-6 text-center">
+          Catégories Populaires
+        </h2>
+        <div
+          id="popular-categories"
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-4xl mx-auto"
+        ></div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-blue-800 text-white py-12">
+      <div class="container mx-auto px-4">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+          <div>
+            <h3 class="text-lg font-bold mb-4">Amina Shop DZ</h3>
+            <p class="text-blue-200">
+              Votre boutique en ligne pour des vêtements et accessoires tendance
+              à prix imbattables. Paiement à la livraison partout en Algérie.
+            </p>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold mb-4">Liens Utiles</h3>
+            <ul class="space-y-2">
+              <li>
+                <a
+                  href="catalog.html"
+                  class="footer-link text-blue-200 hover:text-white transition"
+                  >Catalogue</a
+                >
+              </li>
+              <li>
+                <a
+                  href="cart.html"
+                  class="footer-link text-blue-200 hover:text-white transition"
+                  >Panier</a
+                >
+              </li>
+              <li>
+                <a
+                  href="admin.html"
+                  class="footer-link text-blue-200 hover:text-white transition"
+                  >Admin</a
+                >
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold mb-4">Contactez-Nous</h3>
+            <ul class="space-y-2 text-blue-200">
+              <li>
+                Email:
+                <a
+                  href="/cdn-cgi/l/email-protection#0c4a696b677f7f7f226f636162226f636162226f636162226f636162226f636162"
+                  class="hover:text-white"
+                  ><span
+                    class="__cf_email__"
+                    data-cfemail="4c2a090b072f2f2f622f232021622f232021622f232021622f232021622f232021"
+                    >[email&#160;protected]</span
+                  ></a
+                >
+              </li>
+              <li>Téléphone: +213 123 456 789</li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold mb-4">Suivez-Nous</h3>
+            <div class="flex space-x-4">
+              <a href="#" class="social-icon text-blue-200 hover:text-white"
+                ><i class="fab fa-facebook-f text-xl"></i
+              ></a>
+              <a href="#" class="social-icon text-blue-200 hover:text-white"
+                ><i class="fab fa-instagram text-xl"></i
+              ></a>
+              <a href="#" class="social-icon text-blue-200 hover:text-white"
+                ><i class="fab fa-twitter text-xl"></i
+              ></a>
+            </div>
+          </div>
+        </div>
+        <div
+          class="mt-8 text-center text-blue-300 border-t border-blue-700 pt-4"
+        >
+          © 2025 Amina Shop DZ. Tous droits réservés.
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const API_BASE_PATH = "api/";
+
+      // Carousel
+      const slides = document.querySelectorAll(".carousel-slide");
+      const dots = document.querySelectorAll(".carousel-dot");
+      const prevBtn = document.querySelector(".carousel-btn.prev");
+      const nextBtn = document.querySelector(".carousel-btn.next");
+      let currentSlide = 0;
+      const slideInterval = 5000;
+
+      function showSlide(index) {
+        slides.forEach((slide, i) => {
+          slide.classList.toggle("active", i === index);
+          dots[i].classList.toggle("active", i === index);
+        });
+        currentSlide = index;
+      }
+
+      function nextSlide() {
+        const nextIndex = (currentSlide + 1) % slides.length;
+        showSlide(nextIndex);
+      }
+
+      function prevSlide() {
+        const prevIndex = (currentSlide - 1 + slides.length) % slides.length;
+        showSlide(prevIndex);
+      }
+
+      let autoPlay = setInterval(nextSlide, slideInterval);
+
+      document.querySelector(".carousel").addEventListener("mouseenter", () => {
+        clearInterval(autoPlay);
+      });
+      document.querySelector(".carousel").addEventListener("mouseleave", () => {
+        autoPlay = setInterval(nextSlide, slideInterval);
+      });
+
+      prevBtn.addEventListener("click", prevSlide);
+      nextBtn.addEventListener("click", nextSlide);
+      dots.forEach((dot, i) => {
+        dot.addEventListener("click", () => showSlide(i));
+      });
+
+      // Mobile menu toggle
+      const menuBtn = document.getElementById("menu-btn");
+      const mobileMenu = document.getElementById("mobile-menu");
+      menuBtn.addEventListener("click", () => {
+        mobileMenu.classList.toggle("hidden");
+      });
+
+      // Search redirect
+      function handleSearch(inputId) {
+        const searchInput = document.getElementById(inputId);
+        searchInput.addEventListener("keypress", (e) => {
+          if (e.key === "Enter" && searchInput.value.trim()) {
+            window.location.href = `catalog.html?search=${encodeURIComponent(
+              searchInput.value.trim()
+            )}`;
+          }
+        });
+      }
+      handleSearch("search");
+      handleSearch("mobile-search");
+
+      // Fetch and render categories
+      async function fetchCategories() {
+        try {
+          const res = await fetch(`${API_BASE_PATH}categories.php`);
+          const categories = await res.json();
+          const categoriesContainer =
+            document.getElementById("popular-categories");
+          categoriesContainer.innerHTML = "";
+
+          if (categories.length === 0) {
+            categoriesContainer.innerHTML =
+              '<p class="text-center col-span-full">Aucune catégorie disponible.</p>';
+            return;
+          }
+
+          // Mock images pour les catégories (remplacer par vraies images si disponibles)
+          const categoryImages = [
+            "https://images.unsplash.com/photo-1555529669-22405a1335b0?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+            "https://images.unsplash.com/photo-1551488831-00ddcb6c6bd3?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+            "https://images.unsplash.com/photo-1567401893414-76b7b1e5a7a5?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+          ];
+
+          categories.slice(0, 3).forEach((category, index) => {
+            const imageUrl = categoryImages[index % categoryImages.length];
+            const card = document.createElement("div");
+            card.className = "category-card";
+            card.innerHTML = `
+            <img src="${imageUrl}" alt="${category.name}" class="w-full h-48 object-cover">
+            <div class="category-overlay">
+              <span>${category.name}</span>
+            </div>
+          `;
+            card.addEventListener("click", () => {
+              window.location.href = `catalog.html?category=${encodeURIComponent(
+                category.name
+              )}`;
+            });
+            categoriesContainer.appendChild(card);
+          });
+        } catch (error) {
+          console.error("Failed to fetch categories:", error);
+        }
+      }
+
+      // Fetch and render products
+      async function fetchProducts() {
+        try {
+          const res = await fetch(`${API_BASE_PATH}products.php`);
+          const products = await res.json();
+          const featuredProducts = products
+            .filter((p) => p.promotion == 1 || p.new == 1)
+            .slice(0, 4); // Limiter à 4 produits
+          const newProducts = products.filter((p) => p.new == 1).slice(0, 4); // Limiter à 4 produits
+          const promoProducts = products
+            .filter((p) => p.promotion == 1)
+            .slice(0, 4); // Limiter à 4 produits
+          renderFeaturedProducts(featuredProducts);
+          renderNewProducts(newProducts);
+          renderPromoProducts(promoProducts);
+        } catch (error) {
+          console.error("Failed to fetch products:", error);
+        }
+      }
+
+      function renderFeaturedProducts(products) {
+        const container = document.getElementById("featured-products");
+        container.innerHTML = "";
+
+        if (products.length === 0) {
+          container.innerHTML =
+            '<p class="text-center col-span-full">Aucun produit en vedette pour le moment.</p>';
+          return;
+        }
+
+        renderProductCards(products, container);
+      }
+
+      function renderNewProducts(products) {
+        const container = document.getElementById("new-products");
+        container.innerHTML = "";
+
+        if (products.length === 0) {
+          container.innerHTML =
+            '<p class="text-center col-span-full">Aucune nouveauté pour le moment.</p>';
+          return;
+        }
+
+        renderProductCards(products, container);
+      }
+
+      function renderPromoProducts(products) {
+        const container = document.getElementById("promo-products");
+        container.innerHTML = "";
+
+        if (products.length === 0) {
+          container.innerHTML =
+            '<p class="text-center col-span-full">Aucune promotion pour le moment.</p>';
+          return;
+        }
+
+        renderProductCards(products, container);
+      }
+
+      function renderProductCards(products, container) {
+        products.forEach((product) => {
+          const badges = [];
+          if (product.promotion == 1) {
+            badges.push('<span class="badge badge-success">Promo</span>');
+          }
+          if (product.new == 1) {
+            badges.push('<span class="badge badge-warning">Nouveau</span>');
+          }
+          const imageUrl =
+            product.images && product.images.length > 0
+              ? product.images[0]
+              : product.image || "https://via.placeholder.com/300";
+          let sizeSelectHTML =
+            product.sizes && product.sizes.length > 0
+              ? `
+          <select class="size-select border border-gray-300 rounded px-2 py-1 flex-1" aria-label="Choisir la taille">
+            ${product.sizes
+              .map((size) => `<option value="${size}">${size}</option>`)
+              .join("")}
+          </select>
+        `
+              : "";
+          let colorSelectHTML =
+            product.colors && product.colors.length > 0
+              ? `
+          <select class="color-select border border-gray-300 rounded px-2 py-1 flex-1" aria-label="Choisir la couleur">
+            ${product.colors
+              .map((color) => `<option value="${color}">${color}</option>`)
+              .join("")}
+          </select>
+        `
+              : "";
+          const quantityInputHTML =
+            '<input type="number" min="1" value="1" class="quantity-input border border-gray-300 rounded px-2 py-1 mb-2 w-full" aria-label="Quantité" />';
+          const card = document.createElement("div");
+          card.className =
+            "product-card bg-white rounded-lg shadow-sm overflow-hidden";
+          card.innerHTML = `
+          <a href="product.html?id=${product.id}">
+            <div class="image-container">
+              <img src="${imageUrl}" alt="${
+            product.name
+          }" width="100%" height="192" loading="lazy" />
+              <div class="absolute top-2 right-2 flex flex-col gap-1">
+                ${badges.join("")}
+              </div>
+            </div>
+            <h3 class="font-semibold text-lg mt-3 px-4">${product.name}</h3>
+          </a>
+          <div class="p-4">
+            <p class="text-blue-700 font-bold">${product.price} DZD</p>
+            <div class="flex space-x-2 mb-2">
+              ${sizeSelectHTML}
+              ${colorSelectHTML}
+            </div>
+            ${quantityInputHTML}
+            <div class="mt-2 flex space-x-2">
+              <button data-id="${
+                product.id
+              }" class="add-to-cart bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition flex-1" aria-label="Ajouter ${
+            product.name
+          } au panier">Ajouter au panier</button>
+              <a href="product.html?id=${
+                product.id
+              }" class="bg-blue-700 text-white px-4 py-2 rounded hover:bg-blue-800 transition flex-1 text-center">Détails</a>
+            </div>
+          </div>
+        `;
+          container.appendChild(card);
+        });
+      }
+
+      // Cart count update
+      async function updateCartCount() {
+        try {
+          const res = await fetch(`${API_BASE_PATH}cart.php`);
+          const cart = await res.json();
+          const count = cart.reduce((acc, item) => acc + item.quantity, 0);
+          const cartCountElem = document.getElementById("cart-count");
+          cartCountElem.textContent = count > 0 ? count : "";
+        } catch (error) {
+          console.error("Failed to update cart count:", error);
+        }
+      }
+
+      // Add to cart handler
+      document.body.addEventListener("click", async (e) => {
+        if (e.target.classList.contains("add-to-cart")) {
+          const productId = parseInt(e.target.getAttribute("data-id"));
+          const productCard = e.target.closest(".product-card");
+          const sizeSelect = productCard.querySelector("select.size-select");
+          const colorSelect = productCard.querySelector("select.color-select");
+          const quantityInput = productCard.querySelector(
+            "input.quantity-input"
+          );
+          const selectedSize = sizeSelect ? sizeSelect.value : null;
+          const selectedColor = colorSelect ? colorSelect.value : null;
+          const quantity = quantityInput
+            ? parseInt(quantityInput.value) || 1
+            : 1;
+
+          if (!selectedSize && sizeSelect) {
+            alert("Veuillez sélectionner une taille.");
+            return;
+          }
+          if (!selectedColor && colorSelect) {
+            alert("Veuillez sélectionner une couleur.");
+            return;
+          }
+
+          try {
+            const res = await fetch(`${API_BASE_PATH}cart.php`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                id: productId,
+                size: selectedSize,
+                color: selectedColor,
+                quantity,
+              }),
+            });
+            const data = await res.json();
+            console.log("Add to cart response:", data);
+            if (data.success) {
+              alert("Produit ajouté au panier");
+              updateCartCount();
+            } else {
+              alert(
+                "Erreur lors de l'ajout au panier: " +
+                  (data.error || "Erreur inconnue")
+              );
+            }
+          } catch (error) {
+            alert("Erreur lors de l'ajout au panier");
+            console.error("Add to cart error:", error);
+          }
+        }
+      });
+
+      document.addEventListener("DOMContentLoaded", () => {
+        fetchCategories();
+        fetchProducts();
+        updateCartCount();
+      });
+    </script>
+  </body>
+</html>

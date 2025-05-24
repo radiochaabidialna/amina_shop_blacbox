@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Title uses data-lang -->
+    <title data-lang="admin_title">Admin - Amina Shop DZ</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Base styles */
+      body { font-family: "Inter", sans-serif; }
+      .card { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.02); transition: transform 0.2s ease, box-shadow 0.2s ease; }
+      .card:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.03); }
+      .btn { transition: all 0.2s ease; }
+      .btn-primary { background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); color: white; }
+      .btn-primary:hover { background: linear-gradient(135deg, #4338ca 0%, #6d28d9 100%); }
+      .btn-danger { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white; }
+      .btn-danger:hover { background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%); }
+      .btn-success { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; }
+      .btn-success:hover { background: linear-gradient(135deg, #059669 0%, #047857 100%); }
+      .table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .badge { display: inline-flex; align-items: center; padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: 500; line-height: 1; }
+      .badge-success { background-color: #d1fae5; color: #065f46; }
+      .badge-danger { background-color: #fee2e2; color: #991b1b; }
+      .badge-info { background-color: #dbeafe; color: #3730a3; }
+      .badge-warning { background-color: #fef3c7; color: #92400e; }
+      .input-focus:focus { border-color: #818cf8; box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.2); }
+      .multi-select-container { position: relative; }
+      .multi-select-dropdown { display: none; position: absolute; width: 100%; max-height: 200px; overflow-y: auto; background: white; border: 1px solid #d1d5db; border-radius: 0.375rem; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); z-index: 10; }
+      .multi-select-dropdown.show { display: block; }
+      .multi-select-option { padding: 0.5rem 1rem; cursor: pointer; }
+      .multi-select-option:hover { background-color: #f3f4f6; }
+      .multi-select-tag { display: inline-flex; align-items: center; background-color: #e5e7eb; border-radius: 9999px; padding: 0.25rem 0.75rem; margin-bottom: 0.5rem; }
+      .multi-select-tag-remove { cursor: pointer; }
+      .color-option { display: inline-block; width: 20px; height: 20px; border-radius: 50%; border: 1px solid #d1d5db; cursor: pointer; }
+      .color-option.selected { border: 2px solid #4f46e5; }
+      .tabs { display: flex; border-bottom: 2px solid #e5e7eb; margin-bottom: 1.5rem; }
+      .tab { padding: 0.75rem 1.5rem; cursor: pointer; font-weight: 500; color: #6b7280; transition: all 0.2s ease; }
+      .tab.active { color: #4f46e5; border-bottom: 2px solid #4f46e5; }
+      .tab:hover { color: #4f46e5; }
+      .product-image { width: 50px; height: 50px; object-fit: cover; border-radius: 4px; }
+      .status-bar { display: flex; gap: 1rem; align-items: center; }
+
+      /* Sidebar base styles */
+      .sidebar {
+        transition: transform 0.3s ease-in-out;
+        transform: translateX(-100%); /* Default hidden state (LTR) */
+        width: 16rem; /* w-64 */
+        position: fixed;
+        height: 100%;
+        top: 0;
+        left: 0;
+        z-index: 50;
+        background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+        color: white;
+        display: flex;
+        flex-direction: column;
+      }
+      .sidebar.is-open { transform: translateX(0); } /* Visible state */
+
+      /* RTL Sidebar base */
+      .rtl .sidebar { transform: translateX(100%); left: auto; right: 0; }
+      .rtl .sidebar.is-open { transform: translateX(0); }
+
+      /* Desktop state */
+      @media (min-width: 768px) { /* Tailwind md breakpoint */
+        .sidebar {
+          transform: translateX(0) !important; /* Always show */
+          position: static; /* Change to static for flex layout */
+          flex-shrink: 0;
+          height: 100vh; /* Ensure full height */
+        }
+        .main-content-area { flex-grow: 1; /* Takes remaining space */ }
+        .mobile-header { display: none; }
+      }
+
+      /* RTL Specific Styles (Essentials) */
+      .rtl .text-left { text-align: right; }
+      .rtl .text-right { text-align: left; }
+      .rtl .ml-1 { margin-left: 0; margin-right: 0.25rem; } .rtl .mr-1 { margin-right: 0; margin-left: 0.25rem; }
+      .rtl .ml-2 { margin-left: 0; margin-right: 0.5rem; } .rtl .mr-2 { margin-right: 0; margin-left: 0.5rem; }
+      .rtl .ml-3 { margin-left: 0; margin-right: 0.75rem; } .rtl .mr-3 { margin-right: 0; margin-left: 0.75rem; }
+      .rtl .space-x-1 > :not([hidden]) ~ :not([hidden]) { margin-right: 0.25rem; margin-left: 0; }
+      .rtl .space-x-2 > :not([hidden]) ~ :not([hidden]) { margin-right: 0.5rem; margin-left: 0; }
+      .rtl .space-x-3 > :not([hidden]) ~ :not([hidden]) { margin-right: 0.75rem; margin-left: 0; }
+      .rtl .pl-3 { padding-left: 0; padding-right: 0.75rem; } .rtl .pr-4 { padding-right: 0; padding-left: 1rem; }
+      .rtl .pl-10 { padding-left: 0; padding-right: 2.5rem; }
+      .rtl .left-0 { left: auto; right: 0; } .rtl .right-0 { right: auto; left: 0; }
+      .rtl .inset-y-0.left-0 { left: auto; right: 0; }
+      .rtl .multi-select-tag { margin-left: 0.5rem; margin-right: 0; }
+      .rtl .multi-select-tag-remove { margin-right: 0.25rem; margin-left: 0; }
+      .rtl .color-option { margin-left: 5px; margin-right: 0; }
+      .rtl th[scope="col"], .rtl td { text-align: right; }
+      .rtl th[scope="col"].text-right, .rtl td.text-right { text-align: left; }
+      .rtl .justify-end { justify-content: flex-start; }
+      .rtl .justify-start { justify-content: flex-end; }
+    </style>
+  </head>
+  <body class="bg-gray-50 text-gray-800">
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="flex flex-col h-full">
+                <div class="flex items-center justify-between p-4 border-b border-indigo-600">
+                    <a href="index.html" class="text-xl font-bold flex items-center">
+                    <i class="fas fa-store ltr:mr-2 rtl:ml-2"></i>
+                    <span data-lang="amina_shop_dz">Amina Shop DZ</span>
+                    </a>
+                    <button id="sidebar-close" class="md:hidden text-white focus:outline-none">
+                    <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="flex-1 overflow-y-auto">
+                    <nav class="p-4">
+                        <div class="mb-8">
+                           <h3 class="text-xs uppercase font-semibold text-indigo-300 tracking-wider mb-4" data-lang="main_menu">Menu Principal</h3>
+                            <ul class="space-y-2">
+                                <li> <a href="index.html" class="flex items-center px-3 py-2 rounded-lg hover:bg-indigo-600 transition"> <i class="fas fa-home ltr:mr-3 rtl:ml-3"></i> <span data-lang="home">Accueil</span> </a> </li>
+                                <li> <a href="catalog.html" class="flex items-center px-3 py-2 rounded-lg hover:bg-indigo-600 transition"> <i class="fas fa-list ltr:mr-3 rtl:ml-3"></i> <span data-lang="catalog">Catalogue</span> </a> </li>
+                                <li> <a href="cart.html" class="flex items-center px-3 py-2 rounded-lg hover:bg-indigo-600 transition"> <i class="fas fa-shopping-cart ltr:mr-3 rtl:ml-3"></i> <span data-lang="cart">Panier</span> </a> </li>
+                                <li> <a href="admin.html" class="flex items-center px-3 py-2 rounded-lg bg-indigo-600"> <i class="fas fa-cog ltr:mr-3 rtl:ml-3"></i> <span data-lang="admin">Admin</span> </a> </li>
+                            </ul>
+                        </div>
+                         <div>
+                           <h3 class="text-xs uppercase font-semibold text-indigo-300 tracking-wider mb-4" data-lang="actions_menu">Actions</h3>
+                            <ul class="space-y-2">
+                                <li> <a href="?status=paid" class="flex items-center px-3 py-2 rounded-lg hover:bg-indigo-600 transition"> <i class="fas fa-money-check-alt ltr:mr-3 rtl:ml-3"></i> <span data-lang="paid_orders_link">Commandes payées</span> </a> </li>
+                                <li> <button id="logout-btn" class="w-full flex items-center px-3 py-2 rounded-lg hover:bg-indigo-600 transition ltr:text-left rtl:text-right"> <i class="fas fa-sign-out-alt ltr:mr-3 rtl:ml-3"></i> <span data-lang="logout">Déconnexion</span> </button> </li>
+                            </ul>
+                         </div>
+                    </nav>
+                </div>
+                 <div class="lang-switcher flex items-center justify-center space-x-2 p-2 border-t border-indigo-600">
+                     <button data-lang="fr" class="text-xs px-2 py-1 rounded hover:bg-indigo-600 transition">Français</button>
+                     <span class="text-indigo-300">|</span>
+                     <button data-lang="ar" class="text-xs px-2 py-1 rounded hover:bg-indigo-600 transition">العربية</button>
+                 </div>
+                <div class="p-4 border-t border-indigo-600 text-center text-sm text-indigo-300" data-lang="rights_reserved">
+                    © 2025 Amina Shop DZ
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="main-content-area flex-1 flex flex-col overflow-hidden">
+             <header class="mobile-header bg-white shadow-sm">
+               <div class="flex items-center justify-between p-4">
+                   <button id="sidebar-toggle" class="md:hidden text-gray-600 focus:outline-none" aria-label="Ouvrir le menu">
+                   <i class="fas fa-bars"></i>
+                   </button>
+                   <a href="index.html" class="text-xl font-bold text-indigo-700" data-lang="amina_shop_dz">Amina Shop DZ</a>
+                    <div class="lang-switcher flex items-center space-x-1">
+                        <button data-lang="fr" class="text-xs px-1 py-0.5 rounded hover:bg-gray-200 transition text-gray-600">Fr</button>
+                        <span class="text-gray-400 text-xs">|</span>
+                        <button data-lang="ar" class="text-xs px-1 py-0.5 rounded hover:bg-gray-200 transition text-gray-600">Ar</button>
+                    </div>
+               </div>
+             </header>
+            <main class="flex-1 overflow-y-auto p-4 md:p-6">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+                    <div>
+                    <h1 class="text-2xl md:text-3xl font-bold text-gray-800" data-lang="admin_panel">Panneau d'administration</h1>
+                    <p class="text-gray-600" data-lang="manage_products_orders">Gérez vos produits et commandes</p>
+                    </div>
+                    <div class="status-bar mt-4 md:mt-0">
+                    <div class="flex items-center bg-green-100 text-green-700 px-3 py-1 rounded">
+                        <i class="fas fa-shopping-cart ltr:mr-2 rtl:ml-2"></i> <span data-lang="total_orders_label">Total commandes:</span> <span id="total-orders" class="ltr:ml-1 rtl:mr-1">0</span>
+                    </div>
+                    <div class="flex items-center bg-blue-100 text-blue-700 px-3 py-1 rounded">
+                        <i class="fas fa-wallet ltr:mr-2 rtl:ml-2"></i> <span data-lang="total_revenue_label">Revenu total:</span> <span id="total-revenue" class="ltr:ml-1 rtl:mr-1">0 DZD</span>
+                    </div>
+                    </div>
+                </div>
+                <div class="tabs">
+                    <div class="tab active" data-tab="products" data-lang="products">Produits</div>
+                    <div class="tab" data-tab="orders" data-lang="orders">Commandes</div>
+                </div>
+
+                 <!-- Products Tab -->
+                 <div id="products-tab" class="tab-content">
+                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                         <div class="card bg-white rounded-lg p-4"> <div class="flex items-center justify-between"> <div> <p class="text-sm text-gray-500" data-lang="products_in_stock">Produits en stock</p> <h3 class="text-2xl font-bold" id="total-products">0</h3> </div> <div class="bg-indigo-100 p-3 rounded-full text-indigo-700"><i class="fas fa-box-open text-xl"></i></div> </div> </div>
+                         <div class="card bg-white rounded-lg p-4"> <div class="flex items-center justify-between"> <div> <p class="text-sm text-gray-500" data-lang="on_promotion">En promotion</p> <h3 class="text-2xl font-bold" id="promo-products">0</h3> </div> <div class="bg-green-100 p-3 rounded-full text-green-700"><i class="fas fa-tag text-xl"></i></div> </div> </div>
+                         <div class="card bg-white rounded-lg p-4"> <div class="flex items-center justify-between"> <div> <p class="text-sm text-gray-500" data-lang="new_items">Nouveautés</p> <h3 class="text-2xl font-bold" id="new-products">0</h3> </div> <div class="bg-yellow-100 p-3 rounded-full text-yellow-700"><i class="fas fa-star text-xl"></i></div> </div> </div>
+                         <div class="card bg-white rounded-lg p-4"> <div class="flex items-center justify-between"> <div> <p class="text-sm text-gray-500" data-lang="categories">Catégories</p> <h3 class="text-2xl font-bold" id="total-categories">0</h3> </div> <div class="bg-purple-100 p-3 rounded-full text-purple-700"><i class="fas fa-list-alt text-xl"></i></div> </div> </div>
+                     </div>
+                      <div class="flex flex-col md:flex-row md:items-center md:justify-end mb-6">
+                         <div class="mt-4 md:mt-0">
+                             <button class="btn btn-primary flex items-center" id="add-product-btn">
+                             <i class="fas fa-plus ltr:mr-2 rtl:ml-2"></i> <span data-lang="add_product_btn">Ajouter un produit</span>
+                             </button>
+                         </div>
+                     </div>
+                      <div id="add-product-container" class="hidden mb-8">
+                          <div class="card bg-white rounded-lg shadow-sm overflow-hidden">
+                             <div class="bg-indigo-700 text-white px-6 py-4"> <h2 class="text-xl font-bold flex items-center"> <i class="fas fa-plus-circle ltr:mr-2 rtl:ml-2"></i> <span data-lang="add_new_product_title">Ajouter un nouveau produit</span> </h2> </div>
+                             <div class="p-6">
+                                 <form id="add-product-form" class="space-y-5">
+                                  <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                      <div> <label for="name" class="block text-sm font-medium text-gray-700 mb-1" data-lang="product_name">Nom du produit</label> <input type="text" id="name" name="name" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none input-focus" /> </div>
+                                      <div> <label for="price" class="block text-sm font-medium text-gray-700 mb-1" data-lang="price_label">Prix (DZD)</label> <input type="number" id="price" name="price" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none input-focus" /> </div>
+                                  </div>
+                                  <div> <label for="description" class="block text-sm font-medium text-gray-700 mb-1" data-lang="description">Description</label> <textarea id="description" name="description" rows="3" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none input-focus"></textarea> </div>
+                                  <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                      <div> <label for="category" class="block text-sm font-medium text-gray-700 mb-1" data-lang="category">Catégorie</label> <select id="category" name="category" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none input-focus"> <option value="" data-lang="select_category">Sélectionner une catégorie</option></select> </div>
+                                      <div> <label for="stock" class="block text-sm font-medium text-gray-700 mb-1" data-lang="stock">Stock</label> <input type="number" id="stock" name="stock" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none input-focus" /> </div>
+                                  </div>
+                                  <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                      <div> <label for="images" class="block text-sm font-medium text-gray-700 mb-1" data-lang="images_label">Images (URLs, séparées par des virgules)</label> <input type="text" id="images" name="images" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none input-focus" /> </div>
+                                      <div class="multi-select-container" id="add-size-container"> <label class="block text-sm font-medium text-gray-700 mb-1" data-lang="sizes">Tailles</label> <div class="flex flex-wrap items-center border border-gray-300 rounded-lg px-4 py-2 focus-within:ring-2 focus-within:ring-indigo-200 focus-within:border-indigo-300"> <div id="size-tags" class="flex flex-wrap items-center flex-1"></div> <input type="text" id="size-input" data-lang="add_size" placeholder="Ajouter une taille" class="flex-1 min-w-[100px] border-none focus:outline-none focus:ring-0 p-0" /> <button type="button" id="size-dropdown-toggle" class="text-gray-500 hover:text-gray-700 ltr:ml-2 rtl:mr-2"><i class="fas fa-chevron-down"></i></button> </div> <div id="size-dropdown" class="multi-select-dropdown"> <div class="p-2 border-b border-gray-200"><h4 class="text-xs font-semibold text-gray-500 uppercase" data-lang="standard_sizes">Tailles standards</h4></div> <div id="standard-sizes" class="divide-y divide-gray-200"></div> </div> </div>
+                                  </div>
+                                  <div class="multi-select-container" id="add-color-container"> <label class="block text-sm font-medium text-gray-700 mb-1" data-lang="colors">Couleurs</label> <div class="flex flex-wrap items-center border border-gray-300 rounded-lg px-4 py-2 focus-within:ring-2 focus-within:ring-indigo-200 focus-within:border-indigo-300"> <div id="color-tags" class="flex flex-wrap items-center flex-1"></div> <input type="text" id="color-input" data-lang="add_color" placeholder="Ajouter une couleur" class="flex-1 min-w-[100px] border-none focus:outline-none focus:ring-0 p-0" /> <button type="button" id="color-dropdown-toggle" class="text-gray-500 hover:text-gray-700 ltr:ml-2 rtl:mr-2"><i class="fas fa-chevron-down"></i></button> </div> <div id="color-dropdown" class="multi-select-dropdown"> <div class="p-2 border-b border-gray-200"><h4 class="text-xs font-semibold text-gray-500 uppercase" data-lang="standard_colors">Couleurs standards</h4></div> <div id="standard-colors" class="p-2 grid grid-cols-5 gap-2"></div> </div> </div>
+                                  <div class="flex items-center space-x-6 rtl:space-x-reverse">
+                                      <label class="inline-flex items-center"> <input type="checkbox" id="promotion" name="promotion" class="form-checkbox h-5 w-5 text-indigo-600 ltr:mr-2 rtl:ml-2" /> <span class="text-gray-700" data-lang="promotion_checkbox">En promotion</span> </label>
+                                      <label class="inline-flex items-center"> <input type="checkbox" id="new" name="new" class="form-checkbox h-5 w-5 text-indigo-600 ltr:mr-2 rtl:ml-2" /> <span class="text-gray-700" data-lang="new_checkbox">Nouveau</span> </label>
+                                  </div>
+                                  <div class="flex justify-end space-x-3 rtl:space-x-reverse pt-4">
+                                      <button type="button" id="cancel-add-product" class="btn bg-gray-200 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-300" data-lang="cancel">Annuler</button>
+                                      <button type="submit" class="btn btn-success px-6 py-2 rounded-lg flex items-center"> <i class="fas fa-check ltr:mr-2 rtl:ml-2"></i> <span data-lang="add_product_submit">Ajouter le produit</span> </button>
+                                  </div>
+                                  <input type="hidden" id="sizes" name="sizes" value="[]" /> <input type="hidden" id="colors" name="colors" value="[]" />
+                              </form>
+                            </div>
+                         </div>
+                     </div>
+                     <div class="card bg-white rounded-lg shadow-sm overflow-hidden">
+                         <div class="bg-indigo-700 text-white px-6 py-4"> <h2 class="text-xl font-bold flex items-center"> <i class="fas fa-boxes ltr:mr-2 rtl:ml-2"></i> <span data-lang="product_list">Liste des produits</span> </h2> </div>
+                         <div class="p-4">
+                             <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-4">
+                                 <div class="mb-3 md:mb-0"> <div class="relative max-w-xs"> <input type="text" id="search-products" data-lang="search" placeholder="Rechercher..." class="w-full ltr:pl-10 rtl:pr-10 ltr:pr-4 rtl:pl-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-300" aria-label="Rechercher produits"/> <div class="absolute inset-y-0 ltr:left-0 rtl:right-0 ltr:pl-3 rtl:pr-3 flex items-center pointer-events-none"><i class="fas fa-search text-gray-400"></i></div> </div> </div>
+                                 <div class="flex items-center space-x-2 rtl:space-x-reverse"> <label for="filter-category" class="text-sm text-gray-600" data-lang="filter_by">Filtrer:</label> <select id="filter-category" class="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-300" aria-label="Filtrer catégorie"> <option value="all" data-lang="all_categories_filter">Toutes catégories</option> </select> </div>
+                             </div>
+                             <div class="table-responsive">
+                                 <table class="min-w-full divide-y divide-gray-200">
+                                     <thead class="bg-gray-50"> <tr> <th scope="col" class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-medium text-gray-500 uppercase tracking-wider" data-lang="image">Image</th> <th data-sort="name" scope="col" class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer" data-lang="name">Nom</th> <th data-sort="price" scope="col" class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer" data-lang="price">Prix</th> <th scope="col" class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-medium text-gray-500 uppercase tracking-wider" data-lang="category">Catégorie</th> <th scope="col" class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-medium text-gray-500 uppercase tracking-wider" data-lang="stock">Stock</th> <th scope="col" class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-medium text-gray-500 uppercase tracking-wider" data-lang="status">Statut</th> <th scope="col" class="px-6 py-3 ltr:text-right rtl:text-left text-xs font-medium text-gray-500 uppercase tracking-wider" data-lang="actions">Actions</th> </tr> </thead>
+                                     <tbody id="products-list" class="bg-white divide-y divide-gray-200"> <tr><td colspan="7" class="px-6 py-4 text-center text-gray-500" data-lang="loading_products">Chargement des produits...</td></tr> </tbody>
+                                 </table>
+                             </div>
+                             <div class="flex items-center justify-between mt-4 px-2">
+                                 <div class="text-sm text-gray-500" id="table-info" data-lang-dynamic="table_info" data-start="0" data-end="0" data-total="0">Affichage de 0 à 0 sur 0 entrées</div>
+                                 <div class="flex space-x-1 rtl:space-x-reverse"> <button id="prev-page" class="px-3 py-1 rounded border border-gray-300 bg-white text-gray-700 disabled:opacity-50" aria-label="Page précédente"><i class="fas fa-chevron-left"></i></button> <div id="page-numbers" class="flex space-x-1 rtl:space-x-reverse"></div> <button id="next-page" class="px-3 py-1 rounded border border-gray-300 bg-white text-gray-700 disabled:opacity-50" aria-label="Page suivante"><i class="fas fa-chevron-right"></i></button> </div>
+                             </div>
+                         </div>
+                     </div>
+                 </div>
+
+                 <!-- Orders Tab -->
+                 <div id="orders-tab" class="tab-content hidden">
+                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                         <div class="card bg-white rounded-lg p-4"> <div class="flex items-center justify-between"> <div> <p class="text-sm text-gray-500" data-lang="pending_orders_stat">Commandes en attente</p> <h3 class="text-2xl font-bold" id="pending-orders">0</h3> </div> <div class="bg-yellow-100 p-3 rounded-full text-yellow-700"><i class="fas fa-hourglass-half text-xl"></i></div> </div> </div>
+                         <div class="card bg-white rounded-lg p-4"> <div class="flex items-center justify-between"> <div> <p class="text-sm text-gray-500" data-lang="paid_orders_stat">Commandes payées</p> <h3 class="text-2xl font-bold" id="paid-orders">0</h3> </div> <div class="bg-green-100 p-3 rounded-full text-green-700"><i class="fas fa-check-circle text-xl"></i></div> </div> </div>
+                    </div>
+                     <div class="card bg-white rounded-lg shadow-sm overflow-hidden">
+                           <div class="bg-indigo-700 text-white px-6 py-4"> <h2 class="text-xl font-bold flex items-center"> <i class="fas fa-shopping-bag ltr:mr-2 rtl:ml-2"></i> <span data-lang="order_list">Liste des commandes</span> </h2> </div>
+                             <div class="p-4">
+                                 <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-4">
+                                     <div class="mb-3 md:mb-0"> <div class="relative max-w-xs"> <input type="text" id="search-orders" data-lang="search" placeholder="Rechercher..." class="w-full ltr:pl-10 rtl:pr-10 ltr:pr-4 rtl:pl-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-300" aria-label="Rechercher commandes"/> <div class="absolute inset-y-0 ltr:left-0 rtl:right-0 ltr:pl-3 rtl:pr-3 flex items-center pointer-events-none"><i class="fas fa-search text-gray-400"></i></div> </div> </div>
+                                     <div class="flex items-center space-x-2 rtl:space-x-reverse"> <label for="filter-status" class="text-sm text-gray-600" data-lang="filter_by">Filtrer:</label> <select id="filter-status" class="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-300" aria-label="Filtrer statut"> <option value="all" data-lang="all_statuses">Tous statuts</option> <option value="pending" data-lang="status_pending">En attente</option> <option value="paid" data-lang="status_paid">Payé</option><option value="shipped" data-lang="status_shipped">Expédié</option> <option value="cancelled" data-lang="status_cancelled">Annulé</option> </select> </div>
+                                 </div>
+                                 <div class="table-responsive">
+                                     <table class="min-w-full divide-y divide-gray-200">
+                                         <thead class="bg-gray-50"> <tr> <th scope="col" class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-medium text-gray-500 uppercase tracking-wider" data-lang="order_id">ID Commande</th> <th scope="col" class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-medium text-gray-500 uppercase tracking-wider" data-lang="customer">Client</th> <th scope="col" class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-medium text-gray-500 uppercase tracking-wider" data-lang="date">Date</th> <th scope="col" class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-medium text-gray-500 uppercase tracking-wider" data-lang="items">Articles</th> <th scope="col" class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-medium text-gray-500 uppercase tracking-wider" data-lang="total">Total</th> <th scope="col" class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-medium text-gray-500 uppercase tracking-wider" data-lang="status">Statut</th> <th scope="col" class="px-6 py-3 ltr:text-right rtl:text-left text-xs font-medium text-gray-500 uppercase tracking-wider" data-lang="actions">Actions</th> </tr> </thead>
+                                         <tbody id="orders-list" class="bg-white divide-y divide-gray-200"> <tr><td colspan="7" class="px-6 py-4 text-center text-gray-500" data-lang="loading_orders">Chargement des commandes...</td></tr> </tbody>
+                                     </table>
+                                 </div>
+                                 <div class="flex items-center justify-between mt-4 px-2">
+                                     <div class="text-sm text-gray-500" id="orders-table-info" data-lang-dynamic="table_info" data-start="0" data-end="0" data-total="0">Affichage de 0 à 0 sur 0 entrées</div>
+                                     <div class="flex space-x-1 rtl:space-x-reverse"> <button id="orders-prev-page" class="px-3 py-1 rounded border border-gray-300 bg-white text-gray-700 disabled:opacity-50" aria-label="Page précédente commandes"><i class="fas fa-chevron-left"></i></button> <div id="orders-page-numbers" class="flex space-x-1 rtl:space-x-reverse"></div> <button id="orders-next-page" class="px-3 py-1 rounded border border-gray-300 bg-white text-gray-700 disabled:opacity-50" aria-label="Page suivante commandes"><i class="fas fa-chevron-right"></i></button> </div>
+                                 </div>
+                             </div>
+                     </div>
+                 </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="edit-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-[60] p-4"> <!-- Increased z-index -->
+         <div class="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+             <div class="bg-indigo-700 text-white px-6 py-4 rounded-t-lg flex justify-between items-center"> <h2 class="text-xl font-bold flex items-center"> <i class="fas fa-edit ltr:mr-2 rtl:ml-2"></i> <span data-lang="edit_product_title">Modifier le produit</span> </h2> <button id="close-edit-modal-x" class="text-white hover:text-indigo-200" aria-label="Fermer"> <i class="fas fa-times"></i> </button> </div>
+             <div class="p-6">
+                 <form id="edit-product-form" class="space-y-5">
+                     <input type="hidden" id="edit-id" name="id" />
+                     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                         <div> <label for="edit-name" class="block text-sm font-medium text-gray-700 mb-1" data-lang="product_name">Nom du produit</label> <input type="text" id="edit-name" name="name" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none input-focus" /> </div>
+                         <div> <label for="edit-price" class="block text-sm font-medium text-gray-700 mb-1" data-lang="price_label">Prix (DZD)</label> <input type="number" id="edit-price" name="price" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none input-focus" /> </div>
+                     </div>
+                     <div> <label for="edit-description" class="block text-sm font-medium text-gray-700 mb-1" data-lang="description">Description</label> <textarea id="edit-description" name="description" rows="3" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none input-focus"></textarea> </div>
+                     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                         <div> <label for="edit-category" class="block text-sm font-medium text-gray-700 mb-1" data-lang="category">Catégorie</label> <select id="edit-category" name="category" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none input-focus"><option value="" data-lang="select_category">Sélectionner une catégorie</option></select> </div>
+                         <div> <label for="edit-stock" class="block text-sm font-medium text-gray-700 mb-1" data-lang="stock">Stock</label> <input type="number" id="edit-stock" name="stock" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none input-focus" /> </div>
+                     </div>
+                     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                         <div> <label for="edit-images" class="block text-sm font-medium text-gray-700 mb-1" data-lang="images_label">Images (URLs, séparées par des virgules)</label> <input type="text" id="edit-images" name="images" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none input-focus" /> </div>
+                         <div class="multi-select-container" id="edit-size-container"> <label class="block text-sm font-medium text-gray-700 mb-1" data-lang="sizes">Tailles</label> <div class="flex flex-wrap items-center border border-gray-300 rounded-lg px-4 py-2 focus-within:ring-2 focus-within:ring-indigo-200 focus-within:border-indigo-300"> <div id="edit-size-tags" class="flex flex-wrap items-center flex-1"></div> <input type="text" id="edit-size-input" data-lang="add_size" placeholder="Ajouter une taille" class="flex-1 min-w-[100px] border-none focus:outline-none focus:ring-0 p-0" /> <button type="button" id="edit-size-dropdown-toggle" class="text-gray-500 hover:text-gray-700 ltr:ml-2 rtl:mr-2"><i class="fas fa-chevron-down"></i></button> </div> <div id="edit-size-dropdown" class="multi-select-dropdown"> <div class="p-2 border-b border-gray-200"><h4 class="text-xs font-semibold text-gray-500 uppercase" data-lang="standard_sizes">Tailles standards</h4></div> <div id="edit-standard-sizes" class="divide-y divide-gray-200"></div> </div> </div>
+                     </div>
+                     <div class="multi-select-container" id="edit-color-container"> <label class="block text-sm font-medium text-gray-700 mb-1" data-lang="colors">Couleurs</label> <div class="flex flex-wrap items-center border border-gray-300 rounded-lg px-4 py-2 focus-within:ring-2 focus-within:ring-indigo-200 focus-within:border-indigo-300"> <div id="edit-color-tags" class="flex flex-wrap items-center flex-1"></div> <input type="text" id="edit-color-input" data-lang="add_color" placeholder="Ajouter une couleur" class="flex-1 min-w-[100px] border-none focus:outline-none focus:ring-0 p-0" /> <button type="button" id="edit-color-dropdown-toggle" class="text-gray-500 hover:text-gray-700 ltr:ml-2 rtl:mr-2"><i class="fas fa-chevron-down"></i></button> </div> <div id="edit-color-dropdown" class="multi-select-dropdown"> <div class="p-2 border-b border-gray-200"><h4 class="text-xs font-semibold text-gray-500 uppercase" data-lang="standard_colors">Couleurs standards</h4></div> <div id="edit-standard-colors" class="p-2 grid grid-cols-5 gap-2"></div> </div> </div>
+                     <div class="flex items-center space-x-6 rtl:space-x-reverse"> <label class="inline-flex items-center"> <input type="checkbox" id="edit-promotion" name="promotion" class="form-checkbox h-5 w-5 text-indigo-600 ltr:mr-2 rtl:ml-2" /> <span class="text-gray-700" data-lang="promotion_checkbox">En promotion</span> </label> <label class="inline-flex items-center"> <input type="checkbox" id="edit-new" name="new" class="form-checkbox h-5 w-5 text-indigo-600 ltr:mr-2 rtl:ml-2" /> <span class="text-gray-700" data-lang="new_checkbox">Nouveau</span> </label> </div>
+                     <div class="flex justify-end space-x-3 rtl:space-x-reverse pt-4"> <button type="button" id="close-edit-modal" class="btn bg-gray-200 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-300" data-lang="cancel">Annuler</button> <button type="submit" class="btn btn-primary px-6 py-2 rounded-lg flex items-center"> <i class="fas fa-save ltr:mr-2 rtl:ml-2"></i> <span data-lang="save">Enregistrer</span> </button> </div>
+                     <input type="hidden" id="edit-sizes-hidden" name="sizes" value="[]"/> <input type="hidden" id="edit-colors-hidden" name="colors" value="[]"/>
+                 </form>
+             </div>
+         </div>
+     </div>
+     <div id="delete-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-[60] p-4">
+         <div class="bg-white rounded-lg shadow-xl p-6 w-full max-w-md"> <div class="flex justify-between items-start mb-4"> <h3 class="text-lg font-bold text-gray-900" data-lang="delete_confirm_title">Confirmation de suppression</h3> <button id="close-delete-modal" class="text-gray-500 hover:text-gray-700" aria-label="Fermer"><i class="fas fa-times"></i></button> </div> <p class="mb-6" data-lang="delete_confirm_text">Êtes-vous sûr de vouloir supprimer ce produit ? Cette action est irréversible.</p> <div class="flex justify-end space-x-3 rtl:space-x-reverse"> <button id="cancel-delete" class="btn bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300" data-lang="cancel">Annuler</button> <button id="confirm-delete" class="btn btn-danger px-4 py-2 rounded-lg flex items-center"> <i class="fas fa-trash ltr:mr-2 rtl:ml-2"></i> <span data-lang="delete">Supprimer</span> </button> </div> </div>
+     </div>
+     <div id="order-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-[60] p-4">
+         <div class="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto"> <div class="bg-indigo-700 text-white px-6 py-4 rounded-t-lg flex justify-between items-center"> <h2 class="text-xl font-bold flex items-center"> <i class="fas fa-shopping-bag ltr:mr-2 rtl:ml-2"></i> <span data-lang="order_details_title">Détails de la commande</span> </h2> <button id="close-order-modal-x" class="text-white hover:text-indigo-200" aria-label="Fermer"> <i class="fas fa-times"></i> </button> </div> <div class="p-6"> <div id="order-details" class="space-y-4"> <p><strong data-lang="order_id_label">ID Commande:</strong> <span class="order-val" id="modal-order-id"></span></p> <p><strong data-lang="customer_label">Client:</strong> <span class="order-val" id="modal-order-name"></span></p> <p><strong data-lang="wilaya_label">Wilaya:</strong> <span class="order-val" id="modal-order-wilaya"></span></p> <p><strong data-lang="email_label">Email:</strong> <span class="order-val" id="modal-order-email"></span></p> <p><strong data-lang="phone_label">Téléphone:</strong> <span class="order-val" id="modal-order-phone"></span></p> <p><strong data-lang="date_label">Date:</strong> <span class="order-val" id="modal-order-date"></span></p> <p><strong data-lang="total_label">Total:</strong> <span class="order-val" id="modal-order-total"></span></p> <h3 class="text-lg font-semibold mt-4" data-lang="items_label">Articles</h3> <ul id="modal-order-items" class="space-y-2 ltr:list-disc ltr:list-inside rtl:pr-5"></ul> </div> <div class="mt-6"> <label for="order-status" class="block text-sm font-medium text-gray-700 mb-1" data-lang="status_label">Statut</label> <select id="order-status" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none input-focus" aria-label="Modifier statut commande"> <option value="pending" data-lang="status_pending">En attente</option> <option value="paid" data-lang="status_paid">Payé</option> <option value="shipped" data-lang="status_shipped">Expédié</option> <option value="cancelled" data-lang="status_cancelled">Annulé</option> </select> </div> <div class="flex justify-end space-x-3 rtl:space-x-reverse mt-6"> <button id="close-order-modal" class="btn bg-gray-200 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-300" data-lang="close">Fermer</button> <button id="save-order-status" class="btn btn-primary px-6 py-2 rounded-lg flex items-center"> <i class="fas fa-save ltr:mr-2 rtl:ml-2"></i> <span data-lang="save">Enregistrer</span> </button> </div> </div> </div>
+     </div>
+
+    <!-- Scripts -->
+    <script src="translations.js"></script>
+    <script src="language.js"></script>
+    <script>
+        // --- Constants and Global Vars ---
+        const API_BASE_PATH = "api/";
+        const STANDARD_SIZES = ["XS", "S", "M", "L", "XL", "XXL", "XXXL", "36", "38", "40", "42", "44", "46"];
+        const STANDARD_COLORS = [ { name: "Noir", code: "#000000", key: "color_black" }, { name: "Blanc", code: "#FFFFFF", key: "color_white" }, { name: "Rouge", code: "#FF0000", key: "color_red" }, { name: "Bleu", code: "#0000FF", key: "color_blue" }, { name: "Vert", code: "#008000", key: "color_green" }, { name: "Jaune", code: "#FFFF00", key: "color_yellow" }, { name: "Rose", code: "#FFC0CB", key: "color_pink" }, { name: "Gris", code: "#808080", key: "color_gray" }, { name: "Marron", code: "#8B4513", key: "color_brown" }, { name: "Violet", code: "#800080", key: "color_purple" }, ];
+        let currentProducts = []; let currentOrders = []; let currentProductPage = 1; let currentOrderPage = 1; const productsPageSize = 10; const ordersPageSize = 10;
+        let addSizeSelect, addColorSelect, editSizeSelect, editColorSelect; // Multi-select instances
+
+        // --- Sidebar Toggle ---
+        const sidebar = document.getElementById("sidebar");
+        const sidebarToggle = document.getElementById("sidebar-toggle");
+        const sidebarClose = document.getElementById("sidebar-close");
+        if (sidebarToggle && sidebar) { sidebarToggle.addEventListener("click", () => { sidebar.classList.add('is-open'); }); }
+        if (sidebarClose && sidebar) { sidebarClose.addEventListener("click", () => { sidebar.classList.remove('is-open'); }); }
+
+        // --- Tabs ---
+        const tabs = document.querySelectorAll(".tab");
+        const tabContents = document.querySelectorAll(".tab-content");
+        tabs.forEach((tab) => { tab.addEventListener("click", () => { tabs.forEach((t) => t.classList.remove("active")); tabContents.forEach((c) => c.classList.add("hidden")); tab.classList.add("active"); const targetTabContent = document.getElementById(`${tab.dataset.tab}-tab`); if (targetTabContent) targetTabContent.classList.remove("hidden"); const needsLoad = (tab.dataset.tab === "products" && currentProducts.length === 0) || (tab.dataset.tab === "orders" && currentOrders.length === 0); if (needsLoad) { if (tab.dataset.tab === "products") loadProducts(); else if (tab.dataset.tab === "orders") loadOrders(); } else { if (tab.dataset.tab === "products") renderTable(); else if (tab.dataset.tab === "orders") renderOrdersTable(); } }); });
+
+        // --- Modal Closing ---
+        function closeModal(modalId) { const modal = document.getElementById(modalId); if (modal) modal.classList.add('hidden'); }
+        document.getElementById('close-edit-modal')?.addEventListener('click', () => closeModal('edit-modal'));
+        document.getElementById('close-edit-modal-x')?.addEventListener('click', () => closeModal('edit-modal'));
+        document.getElementById('close-delete-modal')?.addEventListener('click', () => closeModal('delete-modal'));
+        document.getElementById('cancel-delete')?.addEventListener('click', () => closeModal('delete-modal'));
+        document.getElementById('close-order-modal')?.addEventListener('click', () => closeModal('order-modal'));
+        document.getElementById('close-order-modal-x')?.addEventListener('click', () => closeModal('order-modal'));
+
+        // --- API Fetch Functions ---
+        async function fetchCategories() { try { const res = await fetch(`${API_BASE_PATH}categories.php`); const data = await res.json(); return Array.isArray(data) ? data : []; } catch (error) { console.error("Failed to fetch categories:", error); return []; } }
+        async function fetchProducts() { try { const res = await fetch(`${API_BASE_PATH}products.php`); const products = await res.json(); return Array.isArray(products) ? products : (products && typeof products === 'object' ? [products] : []); } catch (error) { console.error("Failed to fetch products:", error); return []; } }
+        async function fetchOrders() { try { const res = await fetch(`${API_BASE_PATH}orders.php`); const data = await res.json(); return data.success && Array.isArray(data.orders) ? data.orders : []; } catch (error) { console.error("Failed to fetch orders:", error); return []; } }
+        async function fetchOrderDetails(id) { try { const res = await fetch(`${API_BASE_PATH}orders.php?id=${id}`); const data = await res.json(); return data.success ? data.order : null; } catch (error) { console.error("Failed to fetch order details:", error); return null; } }
+
+        // --- Stats Update ---
+        function updateStats(products = [], categories = [], orders = []) { // Add default empty arrays
+          document.getElementById("total-products").textContent = products.length;
+          document.getElementById("promo-products").textContent = products.filter(p => p.promotion === 1).length;
+          document.getElementById("new-products").textContent = products.filter(p => p.new === 1).length;
+          document.getElementById("total-categories").textContent = categories.length;
+          document.getElementById("pending-orders").textContent = orders.filter(o => o.status === "pending").length;
+          document.getElementById("paid-orders").textContent = orders.filter(o => o.status === "paid").length;
+          document.getElementById("total-orders").textContent = orders.length;
+          const totalRevenue = orders.reduce((sum, o) => sum + parseFloat(o.total_price || 0), 0);
+          updateDynamicText('#total-revenue', 'price_dzd', { price: totalRevenue.toFixed(2) });
+        }
+
+        // --- Product Rendering & Pagination ---
+        async function loadProducts() { const loadingRow = `<tr><td colspan="7" class="px-6 py-4 text-center text-gray-500" data-lang="loading_products">${getTranslation('loading_products')}</td></tr>`; const list = document.getElementById('products-list'); if(list) list.innerHTML = loadingRow; const [products, categories, orders] = await Promise.all([fetchProducts(), fetchCategories(), fetchOrders()]); currentProducts = products; updateStats(currentProducts, categories, orders); await populateCategorySelects(); populateCategoryFilter(categories); renderTable(); }
+        function renderTable() { const tbody = document.getElementById("products-list"); if (!tbody) return; tbody.innerHTML = ""; const searchTerm = document.getElementById("search-products").value.toLowerCase(); const categoryFilter = document.getElementById("filter-category").value; let filteredProducts = currentProducts.filter(p => p.name?.toLowerCase().includes(searchTerm) && (categoryFilter === "all" || p.category_id === parseInt(categoryFilter))); const sortTh = document.querySelector("#products-tab th[data-sort].sorted"); if (sortTh) { const sortField = sortTh.dataset.sort; const sortDirection = sortTh.classList.contains("sort-asc") ? 1 : -1; filteredProducts.sort((a, b) => { let valA = a[sortField]; let valB = b[sortField]; if (sortField === 'price' || sortField === 'stock') { valA = parseFloat(valA) || 0; valB = parseFloat(valB) || 0; } else if (typeof valA === 'string') { valA = valA.toLowerCase(); valB = b[sortField]?.toLowerCase() || ''; return valA.localeCompare(valB) * sortDirection; } else { valA = valA || 0; valB = b[sortField] || 0; } return (valA < valB ? -1 : valA > valB ? 1 : 0) * sortDirection; }); } const totalItems = filteredProducts.length; const totalPages = Math.ceil(totalItems / productsPageSize); currentProductPage = Math.max(1, Math.min(currentProductPage, totalPages || 1)); const start = (currentProductPage - 1) * productsPageSize; const end = start + productsPageSize; const paginatedProducts = filteredProducts.slice(start, end); if (paginatedProducts.length === 0) { tbody.innerHTML = `<tr><td colspan="7" class="px-6 py-4 text-center text-gray-500" data-lang="no_products_found">${getTranslation('no_products_found')}</td></tr>`; } else { paginatedProducts.forEach((product) => { const row = document.createElement("tr"); const categoryName = product.category_name || getTranslation('na'); const badges = []; if (product.promotion === 1) badges.push(`<span class="badge badge-success">${getTranslation('promo_badge')}</span>`); if (product.new === 1) badges.push(`<span class="badge badge-warning">${getTranslation('new_badge')}</span>`); const imageUrl = product.images && product.images.length > 0 ? product.images[0] : "https://via.placeholder.com/50"; row.innerHTML = `<td class="px-6 py-4 whitespace-nowrap"><img src="${imageUrl}" alt="${product.name}" class="product-image"></td> <td class="px-6 py-4 whitespace-nowrap">${product.name}</td> <td class="px-6 py-4 whitespace-nowrap">${product.price} DZD</td> <td class="px-6 py-4 whitespace-nowrap">${categoryName}</td> <td class="px-6 py-4 whitespace-nowrap">${product.stock}</td> <td class="px-6 py-4 whitespace-nowrap">${badges.join(" ")}</td> <td class="px-6 py-4 whitespace-nowrap ltr:text-right rtl:text-left"> <button class="edit-product text-indigo-600 hover:text-indigo-800 ltr:mr-3 rtl:ml-3" data-id="${product.id}" aria-label="${getTranslation('edit_product_title')}"><i class="fas fa-edit"></i></button> <button class="delete-product text-red-600 hover:text-red-800" data-id="${product.id}" aria-label="${getTranslation('delete')}"><i class="fas fa-trash-alt"></i></button> </td>`; tbody.appendChild(row); }); } updatePagination('products', currentProductPage, totalPages, totalItems, productsPageSize); }
+        function updatePagination(type, page, totalPages, totalItems, pageSize) { const prefix = type === 'orders' ? 'orders-' : ''; const pageNumbersContainer = document.getElementById(`${prefix}page-numbers`); const prevBtn = document.getElementById(`${prefix}prev-page`); const nextBtn = document.getElementById(`${prefix}next-page`); const tableInfo = document.getElementById(type === 'orders' ? 'orders-table-info' : 'table-info'); if (!pageNumbersContainer || !prevBtn || !nextBtn || !tableInfo) return; pageNumbersContainer.innerHTML = ""; const maxPagesToShow = 5; let startPage = Math.max(1, page - Math.floor(maxPagesToShow / 2)); let endPage = Math.min(totalPages, startPage + maxPagesToShow - 1); if (endPage === totalPages) startPage = Math.max(1, endPage - maxPagesToShow + 1); if (startPage > 1) { pageNumbersContainer.appendChild(createPageButton(type, 1)); if (startPage > 2) pageNumbersContainer.appendChild(createPageEllipsis()); } for (let i = startPage; i <= endPage; i++) { pageNumbersContainer.appendChild(createPageButton(type, i, i === page)); } if (endPage < totalPages) { if (endPage < totalPages - 1) pageNumbersContainer.appendChild(createPageEllipsis()); pageNumbersContainer.appendChild(createPageButton(type, totalPages)); } prevBtn.disabled = page === 1; nextBtn.disabled = page === totalPages || totalPages === 0; const startItem = totalItems === 0 ? 0 : (page - 1) * pageSize + 1; const endItem = Math.min(page * pageSize, totalItems); updateDynamicText(`#${tableInfo.id}`, 'table_info', { start: startItem, end: endItem, total: totalItems }); }
+        function createPageButton(type, pageNum, isActive = false) { const btn = document.createElement("button"); btn.className = `px-3 py-1 rounded border ${isActive ? "bg-indigo-600 text-white border-indigo-600" : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50"}`; btn.textContent = pageNum; btn.addEventListener("click", () => { if (type === 'products') { currentProductPage = pageNum; renderTable(); } else if (type === 'orders') { currentOrderPage = pageNum; renderOrdersTable(); } }); return btn; }
+        function createPageEllipsis() { const span = document.createElement('span'); span.className = 'px-3 py-1 text-gray-500'; span.textContent = '...'; return span; }
+
+        // --- Category Select/Filter Population ---
+        function populateCategoryFilter(categories = []) { const filterSelect = document.getElementById("filter-category"); if (!filterSelect) return; const currentVal = filterSelect.value; filterSelect.querySelectorAll('option:not([value="all"])').forEach(opt => opt.remove()); categories.forEach((category) => { const option = document.createElement("option"); option.value = category.id; option.textContent = category.name; filterSelect.appendChild(option); }); if ([...filterSelect.options].some(opt => opt.value === currentVal)) { filterSelect.value = currentVal; } else { filterSelect.value = "all"; } }
+        async function populateCategorySelects() { const categories = await fetchCategories(); const addSelect = document.getElementById("category"); const editSelect = document.getElementById("edit-category"); const placeholderOptionHTML = `<option value="" data-lang="select_category">${getTranslation('select_category')}</option>`; if (addSelect) addSelect.innerHTML = placeholderOptionHTML; if (editSelect) editSelect.innerHTML = placeholderOptionHTML; categories.forEach((category) => { const option = document.createElement("option"); option.value = category.id; option.textContent = category.name; if (addSelect) addSelect.appendChild(option.cloneNode(true)); if (editSelect) editSelect.appendChild(option); }); }
+
+        // --- Multi-Select Logic ---
+        function initMultiSelect(type, isEdit = false) { const prefix = isEdit ? "edit-" : ""; const containerId = `${prefix}${type}-container`; const inputId = `${prefix}${type}-input`; const tagsContainerId = `${prefix}${type}-tags`; const dropdownId = `${prefix}${type}-dropdown`; const dropdownToggleId = `${prefix}${type}-dropdown-toggle`; const standardContainerId = `${prefix}standard-${type}s`; const hiddenInputId = `${prefix}${type}s${isEdit ? "-hidden" : ""}`; const input = document.getElementById(inputId); const tagsContainer = document.getElementById(tagsContainerId); const dropdown = document.getElementById(dropdownId); const dropdownToggle = document.getElementById(dropdownToggleId); const standardContainer = document.getElementById(standardContainerId); const hiddenInput = document.getElementById(hiddenInputId); if (!input || !tagsContainer || !dropdown || !dropdownToggle || !standardContainer || !hiddenInput) { return { selectedItems: new Set(), renderTags: () => {}, updateHiddenInput: () => {}, clear: () => {}, populate: () => {} }; } const selectedItems = new Set(); const standards = type === "size" ? STANDARD_SIZES : STANDARD_COLORS; function renderTags() { tagsContainer.innerHTML = ""; selectedItems.forEach((itemData) => { const tag = document.createElement("span"); tag.className = "multi-select-tag"; let displayValue = ''; let itemIdentifier; if (type === 'color') { const colorName = getTranslatedColorName(itemData.name); displayValue = `<span class="color-option" style="background-color: ${itemData.code || '#ccc'}; margin-right: 5px; margin-left: 0;" class="ltr:mr-1 rtl:ml-1"></span> ${colorName}`; itemIdentifier = itemData; } else { displayValue = itemData; itemIdentifier = itemData; } tag.innerHTML = `${displayValue} <span class="multi-select-tag-remove ltr:ml-1 rtl:mr-1" data-value='${JSON.stringify(itemIdentifier)}'>✕</span>`; tag.querySelector(".multi-select-tag-remove").addEventListener("click", (e) => { try { const valueToRemove = JSON.parse(e.target.dataset.value); let itemToDelete = null; for (const item of selectedItems) { if (type === 'color') { if (item.name === valueToRemove.name && item.code === valueToRemove.code) { itemToDelete = item; break; } } else { if (item === valueToRemove) { itemToDelete = item; break; } } } if (itemToDelete) selectedItems.delete(itemToDelete); renderTags(); updateHiddenInput(); } catch (err) { console.error("Error parsing or removing tag:", err); } }); tagsContainer.appendChild(tag); }); } function updateHiddenInput() { hiddenInput.value = JSON.stringify( type === 'color' ? Array.from(selectedItems).map(item => item.name) : Array.from(selectedItems) ); } function renderDropdown() { standardContainer.innerHTML = ""; standards.forEach((item) => { const option = document.createElement("div"); option.className = "multi-select-option"; let itemData; if (type === 'color') { itemData = item; const colorName = getTranslatedColorName(item.name); option.innerHTML = `<span class="color-option" style="background-color: ${item.code}; margin-right: 5px; margin-left: 0;" class="ltr:mr-1 rtl:ml-1"></span> ${colorName}`; } else { itemData = item; option.textContent = item; } option.addEventListener("click", () => { let exists = false; for (const selected of selectedItems) { if (type === 'color') { if (selected.name === itemData.name && selected.code === itemData.code) { exists = true; break; } } else { if (selected === itemData) { exists = true; break; } } } if (!exists) { selectedItems.add(itemData); renderTags(); updateHiddenInput(); } dropdown.classList.remove("show"); }); standardContainer.appendChild(option); }); } input.addEventListener("keypress", (e) => { if (e.key === "Enter" && input.value.trim()) { e.preventDefault(); const rawValue = input.value.trim(); let newItemData; let exists = false; if (type === 'color') { newItemData = { name: rawValue, code: '#cccccc' }; for (const selected of selectedItems) { if (selected.name.toLowerCase() === newItemData.name.toLowerCase()) { exists = true; break; } } } else { newItemData = rawValue; for (const selected of selectedItems) { if (selected.toLowerCase() === newItemData.toLowerCase()) { exists = true; break; } } } if (!exists) { selectedItems.add(newItemData); renderTags(); updateHiddenInput(); } input.value = ""; } }); dropdownToggle.addEventListener("click", (e) => { e.preventDefault(); dropdown.classList.toggle("show"); }); document.addEventListener('click', function(event) { const multiSelectContainer = dropdown.closest('.multi-select-container'); if (multiSelectContainer && !multiSelectContainer.contains(event.target) && dropdown.classList.contains('show')) { dropdown.classList.remove('show'); } }); function clear() { selectedItems.clear(); renderTags(); updateHiddenInput(); } function populate(items) { clear(); (items || []).forEach(itemValue => { let itemData; if(type === 'color') { itemData = STANDARD_COLORS.find(c => c.name === itemValue) || { name: itemValue, code: '#cccccc' }; } else { itemData = itemValue; } selectedItems.add(itemData); }); renderTags(); updateHiddenInput(); } renderDropdown(); return { selectedItems, renderTags, updateHiddenInput, clear, populate }; }
+
+        // --- Form Submission ---
+        function submitProductForm(form, method) { const formData = new FormData(form); const sizes = JSON.parse(formData.get('sizes') || '[]'); const colors = JSON.parse(formData.get('colors') || '[]'); const data = { id: parseInt(formData.get("id")) || undefined, name: formData.get("name"), price: parseFloat(formData.get("price")), description: formData.get("description") || null, category_id: parseInt(formData.get("category")), stock: parseInt(formData.get("stock")), promotion: formData.get("promotion") ? 1 : 0, new: formData.get("new") ? 1 : 0, images: formData.get("images") ? formData.get("images").split(",").map((url) => url.trim()).filter(url => url) : [], sizes: sizes, colors: colors, }; if (!data.name || isNaN(data.price) || data.price <= 0 || isNaN(data.category_id) || isNaN(data.stock) || data.stock < 0) { alert(getTranslation('fill_required_fields')); return; } fetch(`${API_BASE_PATH}products.php`, { method: method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(data), }).then((res) => res.json()).then((response) => { if (response.success) { showTranslatedAlert(method === "POST" ? "product_added_success" : "product_updated_success"); loadProducts(); if (method === "POST") { form.reset(); addSizeSelect?.clear(); addColorSelect?.clear(); document.getElementById("add-product-container").classList.add("hidden"); } else { closeModal('edit-modal'); } } else { showTranslatedAlert("error_general", { error: response.error || getTranslation('error_unknown') }); } }).catch((error) => { console.error("Error submitting form:", error); showTranslatedAlert("error_submitting_form"); }); }
+
+        // --- Order Rendering & Pagination ---
+        async function loadOrders() { const loadingRow = `<tr><td colspan="7" class="px-6 py-4 text-center text-gray-500" data-lang="loading_orders">${getTranslation('loading_orders')}</td></tr>`; const list = document.getElementById('orders-list'); if(list) list.innerHTML = loadingRow; const [orders, products, categories] = await Promise.all([fetchOrders(), fetchProducts(), fetchCategories()]); currentOrders = orders; updateStats(products, categories, orders); renderOrdersTable(); }
+        function renderOrdersTable() { const tbody = document.getElementById("orders-list"); if (!tbody) return; tbody.innerHTML = ""; const searchTerm = document.getElementById("search-orders").value.toLowerCase(); const statusFilter = document.getElementById("filter-status").value; const lang = getLanguage(); let filteredOrders = currentOrders.filter(o => (o.id?.toString().includes(searchTerm) || o.name?.toLowerCase().includes(searchTerm) || o.created_at?.toLowerCase().includes(searchTerm)) && (statusFilter === "all" || o.status === statusFilter)); const totalItems = filteredOrders.length; const totalPages = Math.ceil(totalItems / ordersPageSize); currentOrderPage = Math.max(1, Math.min(currentOrderPage, totalPages || 1)); const start = (currentOrderPage - 1) * ordersPageSize; const end = start + ordersPageSize; const paginatedOrders = filteredOrders.slice(start, end); if (paginatedOrders.length === 0) { tbody.innerHTML = `<tr><td colspan="7" class="px-6 py-4 text-center text-gray-500" data-lang="no_orders_found">${getTranslation('no_orders_found')}</td></tr>`; } else { paginatedOrders.forEach((order) => { const statusText = getTranslatedStatus(order.status); const statusClass = { pending: "badge-warning", paid: "badge-success", shipped: "badge-info", cancelled: "badge-danger" }[order.status] || "badge-info"; const row = document.createElement("tr"); row.innerHTML = `<td class="px-6 py-4 whitespace-nowrap">${order.id}</td> <td class="px-6 py-4 whitespace-nowrap">${order.name || getTranslation('na')}</td> <td class="px-6 py-4 whitespace-nowrap">${new Date(order.created_at).toLocaleDateString(lang === 'ar' ? 'ar-DZ' : 'fr-FR')}</td> <td class="px-6 py-4 whitespace-nowrap">${order.item_count || 0}</td> <td class="px-6 py-4 whitespace-nowrap">${parseFloat(order.total_price || 0).toFixed(2)} DZD</td> <td class="px-6 py-4 whitespace-nowrap"><span class="badge ${statusClass}">${statusText}</span></td> <td class="px-6 py-4 whitespace-nowrap ltr:text-right rtl:text-left"> <button class="view-order text-indigo-600 hover:text-indigo-800" data-id="${order.id}" aria-label="${getTranslation('details')}"><i class="fas fa-eye"></i></button> </td>`; tbody.appendChild(row); }); } updatePagination('orders', currentOrderPage, totalPages, totalItems, ordersPageSize); }
+
+        // --- Show Order Details ---
+        async function showOrderDetails(id) { const order = await fetchOrderDetails(id); if (!order) { showTranslatedAlert("order_not_found"); return; } const lang = getLanguage(); document.getElementById('modal-order-id').textContent = order.id; document.getElementById('modal-order-name').textContent = order.name; document.getElementById('modal-order-wilaya').textContent = order.wilaya || getTranslation('na'); document.getElementById('modal-order-email').textContent = order.email || getTranslation('na'); document.getElementById('modal-order-phone').textContent = order.phone; document.getElementById('modal-order-date').textContent = new Date(order.created_at).toLocaleString(lang === 'ar' ? 'ar-DZ' : 'fr-FR'); document.getElementById('modal-order-total').textContent = `${parseFloat(order.total_price || 0).toFixed(2)} DZD`; const itemsList = document.getElementById('modal-order-items'); itemsList.innerHTML = ''; if (Array.isArray(order.items)) { order.items.forEach(item => { const li = document.createElement('li'); let itemText = `${item.name || getTranslation('product')} (x${item.quantity || 1}) - ${parseFloat(item.price || 0).toFixed(2)} DZD`; if (item.size) itemText += `<br><span class="font-medium">${getTranslation('size')}:</span> ${item.size}`; if (item.color) itemText += `<br><span class="font-medium">${getTranslation('color')}:</span> ${getTranslatedColorName(item.color)}`; li.innerHTML = itemText; itemsList.appendChild(li); }); } else { itemsList.innerHTML = `<li>${getTranslation('no_items_in_order')}</li>`; } const statusSelect = document.getElementById("order-status"); statusSelect.value = order.status || 'pending'; statusSelect.dataset.orderId = order.id; document.getElementById("order-modal").classList.remove("hidden"); }
+
+        // --- Initialization and Event Listeners ---
+        document.addEventListener('DOMContentLoaded', async () => {
+            initializeMultiSelects();
+            await populateCategorySelects();
+            const initialActiveTab = document.querySelector('.tab.active')?.dataset.tab || 'products';
+            if (initialActiveTab === "orders") await loadOrders(); else await loadProducts();
+            handleUrlParams();
+            attachEventListeners();
+        });
+
+        function initializeMultiSelects() { addSizeSelect = initMultiSelect('size'); addColorSelect = initMultiSelect('color'); editSizeSelect = initMultiSelect('size', true); editColorSelect = initMultiSelect('color', true); }
+        function handleUrlParams() { const urlParams = new URLSearchParams(window.location.search); const statusFilterParam = urlParams.get("status"); if (statusFilterParam) { const filterSelect = document.getElementById("filter-status"); const orderTab = document.querySelector('.tab[data-tab="orders"]'); if (filterSelect && orderTab && !orderTab.classList.contains('active')) { if ([...filterSelect.options].some(option => option.value === statusFilterParam)) { filterSelect.value = statusFilterParam; orderTab.click(); } } else if (filterSelect && orderTab?.classList.contains('active')) { if ([...filterSelect.options].some(option => option.value === statusFilterParam)) { filterSelect.value = statusFilterParam; currentOrderPage = 1; renderOrdersTable(); } } } }
+        function attachEventListeners() {
+             document.getElementById("add-product-btn")?.addEventListener("click", () => { document.getElementById("add-product-container")?.classList.toggle("hidden"); });
+             document.getElementById("cancel-add-product")?.addEventListener("click", () => { document.getElementById("add-product-container")?.classList.add("hidden"); document.getElementById("add-product-form")?.reset(); addSizeSelect?.clear(); addColorSelect?.clear(); });
+             document.getElementById("add-product-form")?.addEventListener("submit", (e) => { e.preventDefault(); submitProductForm(e.target, "POST"); });
+             document.getElementById("edit-product-form")?.addEventListener("submit", (e) => { e.preventDefault(); submitProductForm(e.target, "PUT"); });
+             document.getElementById("confirm-delete")?.addEventListener("click", () => { const id = document.getElementById("confirm-delete").dataset.id; fetch(`${API_BASE_PATH}products.php?id=${id}`, { method: "DELETE" }).then((res) => res.json()).then((data) => { if (data.success) { showTranslatedAlert("product_deleted_success"); loadProducts(); closeModal('delete-modal'); } else { showTranslatedAlert("error_general", { error: data.error || getTranslation('error_unknown') }); } }).catch((error) => { console.error("Error deleting product:", error); showTranslatedAlert("error_deleting_product"); }); });
+             document.getElementById("search-products")?.addEventListener("input", () => { currentProductPage = 1; renderTable(); });
+             document.getElementById("filter-category")?.addEventListener("change", () => { currentProductPage = 1; renderTable(); });
+             document.querySelectorAll("#products-tab th[data-sort]").forEach((th) => { th.addEventListener("click", () => { const isAsc = th.classList.contains("sort-asc"); document.querySelectorAll("#products-tab th[data-sort]").forEach(t => t.classList.remove("sorted", "sort-asc", "sort-desc")); th.classList.add("sorted"); th.classList.toggle("sort-asc", !isAsc); th.classList.toggle("sort-desc", isAsc); currentProductPage = 1; renderTable(); }); });
+             document.getElementById("products-list")?.addEventListener("click", async (e) => { const editButton = e.target.closest(".edit-product"); const deleteButton = e.target.closest(".delete-product"); if (editButton) { const id = parseInt(editButton.dataset.id); const product = currentProducts.find(p => p.id === id); if (product) { document.getElementById("edit-id").value = product.id; document.getElementById("edit-name").value = product.name; document.getElementById("edit-price").value = product.price; document.getElementById("edit-description").value = product.description || ""; document.getElementById("edit-category").value = product.category_id; document.getElementById("edit-stock").value = product.stock; document.getElementById("edit-images").value = product.images ? product.images.join(", ") : ""; document.getElementById("edit-promotion").checked = product.promotion === 1; document.getElementById("edit-new").checked = product.new === 1; editSizeSelect?.populate(product.sizes); editColorSelect?.populate(product.colors); document.getElementById("edit-modal")?.classList.remove("hidden"); } } else if (deleteButton) { const id = deleteButton.dataset.id; document.getElementById("confirm-delete").dataset.id = id; document.getElementById("delete-modal")?.classList.remove("hidden"); } });
+             document.getElementById("orders-list")?.addEventListener("click", (e) => { const viewButton = e.target.closest(".view-order"); if (viewButton) { const id = parseInt(viewButton.dataset.id); showOrderDetails(id); } });
+             document.getElementById("search-orders")?.addEventListener("input", () => { currentOrderPage = 1; renderOrdersTable(); });
+             document.getElementById("filter-status")?.addEventListener("change", () => { currentOrderPage = 1; renderOrdersTable(); });
+             document.getElementById("save-order-status")?.addEventListener("click", () => { const statusSelect = document.getElementById("order-status"); const orderId = statusSelect.dataset.orderId; const newStatus = statusSelect.value; if (!orderId) return; showTranslatedAlert('update_status_not_implemented', { orderId: orderId, newStatus: getTranslatedStatus(newStatus) }); /* Add fetch logic here */ closeModal('order-modal'); });
+             document.getElementById("logout-btn")?.addEventListener("click", () => { showTranslatedAlert("logout_not_implemented"); });
+             window.addEventListener('languageChange', async (event) => { console.log('Admin Language changed to:', event.detail.lang); await populateCategorySelects(); populateCategoryFilter(await fetchCategories()); initializeMultiSelects(); const activeTab = document.querySelector('.tab.active')?.dataset.tab; if (activeTab === "products") renderTable(); else if (activeTab === "orders") renderOrdersTable(); });
+        }
+    </script>
+
+  </body>
+</html>

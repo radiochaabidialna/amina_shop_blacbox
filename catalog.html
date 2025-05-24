@@ -1,0 +1,547 @@
+<!-- @format -->
+
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Catalogue - Amina Shop DZ</title>
+    <meta
+      name="description"
+      content="Découvrez le catalogue de vêtements d'Amina Shop DZ. Filtrez par catégorie, triez par prix ou nom, et trouvez votre style !"
+    />
+    <meta
+      name="keywords"
+      content="catalogue vêtements, boutique en ligne Algérie, Amina Shop DZ"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Roboto", sans-serif;
+      }
+      .product-card {
+        transition: transform 0.2s ease-in-out;
+        position: relative;
+      }
+      .product-card:hover {
+        transform: scale(1.05);
+      }
+      .image-container {
+        position: relative;
+        width: 100%;
+        padding-top: 100%;
+        background-color: #f5f5f5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .image-container img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      .skeleton {
+        background: linear-gradient(
+          90deg,
+          #f0f0f0 25%,
+          #e0e0e0 50%,
+          #f0f0f0 75%
+        );
+        background-size: 200% 100%;
+        animation: skeleton-loading 1.5s infinite;
+      }
+      @keyframes skeleton-loading {
+        0% {
+          background-position: 200% 0;
+        }
+        100% {
+          background-position: -200% 0;
+        }
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.2rem 0.4rem;
+        border-radius: 0.25rem;
+        font-size: 0.7rem;
+        font-weight: 500;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        z-index: 10;
+      }
+      .badge-success {
+        background-color: #d1fae5;
+        color: #065f46;
+      }
+      .badge-warning {
+        background-color: #fef3c7;
+        color: #92400e;
+      }
+      @media (max-width: 640px) {
+        .badge {
+          font-size: 0.65rem;
+          padding: 0.15rem 0.3rem;
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-white text-gray-800">
+    <!-- Navigation Bar -->
+    <nav class="bg-blue-700 text-white">
+      <div class="container mx-auto flex justify-between items-center p-4">
+        <a href="index.html" class="text-2xl font-bold">Amina Shop DZ</a>
+        <div class="flex items-center space-x-4">
+          <div class="relative hidden md:block">
+            <input
+              type="text"
+              id="search"
+              placeholder="Rechercher un produit..."
+              class="pl-10 pr-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              aria-label="Rechercher un produit"
+            />
+            <i
+              class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
+            ></i>
+          </div>
+          <ul class="hidden md:flex space-x-6">
+            <li>
+              <a href="index.html" class="hover:text-gray-300">Accueil</a>
+            </li>
+            <li>
+              <a href="catalog.html" class="hover:text-gray-300">Catalogue</a>
+            </li>
+            <li>
+              <a href="cart.html" class="hover:text-gray-300"
+                ><i class="fas fa-shopping-cart"></i> Panier
+                <span
+                  id="cart-count"
+                  class="ml-1 bg-red-600 text-white rounded-full px-2 text-xs"
+                ></span
+              ></a>
+            </li>
+            <li><a href="admin.html" class="hover:text-gray-300">Admin</a></li>
+          </ul>
+          <div class="md:hidden">
+            <button
+              id="menu-btn"
+              class="focus:outline-none"
+              aria-label="Ouvrir le menu"
+            >
+              <i class="fas fa-bars text-xl"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div
+      id="mobile-menu"
+      class="hidden bg-blue-700 text-white px-4 py-2 md:hidden"
+    >
+      <div class="relative mb-4">
+        <input
+          type="text"
+          id="mobile-search"
+          placeholder="Rechercher un produit..."
+          class="pl-10 pr-4 py-2 rounded-lg border border-gray-300 w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+          aria-label="Rechercher un produit"
+        />
+        <i
+          class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
+        ></i>
+      </div>
+      <a href="index.html" class="block py-2 hover:text-gray-300">Accueil</a>
+      <a href="catalog.html" class="block py-2 hover:text-gray-300"
+        >Catalogue</a
+      >
+      <a href="cart.html" class="block py-2 hover:text-gray-300">Panier</a>
+      <a href="admin.html" class="block py-2 hover:text-gray-300">Admin</a>
+    </div>
+
+    <!-- Filters and Search -->
+    <section class="container mx-auto py-8">
+      <div
+        class="flex flex-col md:flex-row md:items-center md:justify-between mb-6 space-y-4 md:space-y-0"
+      >
+        <div>
+          <label for="category-filter" class="font-semibold mr-2"
+            >Catégorie :</label
+          >
+          <select
+            id="category-filter"
+            class="border border-gray-300 rounded px-3 py-1"
+            aria-label="Filtrer par catégorie"
+          >
+            <option value="">Toutes</option>
+          </select>
+        </div>
+        <div>
+          <input
+            type="text"
+            id="search-input"
+            placeholder="Rechercher un produit..."
+            class="border border-gray-300 rounded px-3 py-1 w-64"
+            aria-label="Rechercher un produit"
+          />
+        </div>
+        <div>
+          <label for="sort-select" class="font-semibold mr-2"
+            >Trier par :</label
+          >
+          <select
+            id="sort-select"
+            class="border border-gray-300 rounded px-3 py-1"
+            aria-label="Trier les produits"
+          >
+            <option value="default">Par défaut</option>
+            <option value="price-asc">Prix croissant</option>
+            <option value="price-desc">Prix décroissant</option>
+            <option value="name-asc">Nom A-Z</option>
+            <option value="name-desc">Nom Z-A</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Products Grid -->
+      <div
+        id="products-grid-loading"
+        class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"
+      >
+        <div class="skeleton h-64 rounded-md"></div>
+        <div class="skeleton h-64 rounded-md"></div>
+        <div class="skeleton h-64 rounded-md"></div>
+        <div class="skeleton h-64 rounded-md"></div>
+      </div>
+      <div
+        id="products-grid"
+        class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 hidden"
+      ></div>
+
+      <!-- Pagination -->
+      <div class="mt-8 flex justify-center space-x-4">
+        <button
+          id="prev-page"
+          class="px-4 py-2 bg-blue-700 text-white rounded disabled:opacity-50"
+          disabled
+          aria-label="Page précédente"
+        >
+          Précédent
+        </button>
+        <span id="page-info" class="self-center"></span>
+        <button
+          id="next-page"
+          class="px-4 py-2 bg-blue-700 text-white rounded"
+          aria-label="Page suivante"
+        >
+          Suivant
+        </button>
+      </div>
+    </section>
+
+    <script>
+      // Mobile menu toggle
+      const menuBtn = document.getElementById("menu-btn");
+      const mobileMenu = document.getElementById("mobile-menu");
+      menuBtn.addEventListener("click", () => {
+        mobileMenu.classList.toggle("hidden");
+      });
+
+      // Search redirect
+      function handleSearch(inputId) {
+        const searchInput = document.getElementById(inputId);
+        searchInput.addEventListener("keypress", (e) => {
+          if (e.key === "Enter" && searchInput.value.trim()) {
+            window.location.href = `catalog.html?search=${encodeURIComponent(
+              searchInput.value.trim()
+            )}`;
+          }
+        });
+      }
+      handleSearch("search");
+      handleSearch("mobile-search");
+      handleSearch("search-input");
+
+      // Fetch and render products
+      async function fetchProducts() {
+        try {
+          const res = await fetch("api/products.php");
+          const products = await res.json();
+          return products;
+        } catch (error) {
+          console.error("Failed to fetch products:", error);
+          return [];
+        }
+      }
+
+      // Fetch and render categories
+      async function fetchCategories() {
+        try {
+          const res = await fetch("api/categories.php");
+          const categories = await res.json();
+          return categories;
+        } catch (error) {
+          console.error("Failed to fetch categories:", error);
+          return [];
+        }
+      }
+
+      const productsPerPage = 8;
+      let currentPage = 1;
+      let allProducts = [];
+      let filteredProducts = [];
+
+      const categoryFilter = document.getElementById("category-filter");
+      const searchInput = document.getElementById("search-input");
+      const sortSelect = document.getElementById("sort-select");
+      const productsGrid = document.getElementById("products-grid");
+      const productsGridLoading = document.getElementById(
+        "products-grid-loading"
+      );
+      const prevPageBtn = document.getElementById("prev-page");
+      const nextPageBtn = document.getElementById("next-page");
+      const pageInfo = document.getElementById("page-info");
+
+      function filterAndSortProducts() {
+        let filtered = allProducts;
+
+        // Filter by category
+        const category = categoryFilter.value;
+        if (category) {
+          filtered = filtered.filter((p) => p.category_name === category);
+        }
+
+        // Search filter
+        const searchTerm = searchInput.value.toLowerCase();
+        if (searchTerm) {
+          filtered = filtered.filter((p) =>
+            p.name.toLowerCase().includes(searchTerm)
+          );
+        }
+
+        // URL search param
+        const params = new URLSearchParams(window.location.search);
+        const urlSearch = params.get("search");
+        if (urlSearch) {
+          searchInput.value = urlSearch;
+          filtered = filtered.filter((p) =>
+            p.name.toLowerCase().includes(urlSearch.toLowerCase())
+          );
+        }
+
+        // Sort
+        const sortValue = sortSelect.value;
+        if (sortValue === "price-asc") {
+          filtered.sort((a, b) => a.price - b.price);
+        } else if (sortValue === "price-desc") {
+          filtered.sort((a, b) => b.price - b.price);
+        } else if (sortValue === "name-asc") {
+          filtered.sort((a, b) => a.name.localeCompare(b.name));
+        } else if (sortValue === "name-desc") {
+          filtered.sort((a, b) => b.name.localeCompare(b.name));
+        }
+
+        return filtered;
+      }
+
+      function renderProducts() {
+        filteredProducts = filterAndSortProducts();
+        const totalPages = Math.ceil(filteredProducts.length / productsPerPage);
+        if (currentPage > totalPages) currentPage = totalPages || 1;
+
+        const start = (currentPage - 1) * productsPerPage;
+        const end = start + productsPerPage;
+        const paginated = filteredProducts.slice(start, end);
+
+        productsGrid.innerHTML = "";
+        paginated.forEach((product) => {
+          const badges = [];
+          if (product.promotion == 1) {
+            badges.push('<span class="badge badge-success">Promo</span>');
+          }
+          if (product.new == 1) {
+            badges.push('<span class="badge badge-warning">Nouveau</span>');
+          }
+          const card = document.createElement("div");
+          card.className =
+            "bg-white rounded-lg shadow-md p-4 flex flex-col product-card";
+          let sizeSelectHTML =
+            product.sizes && product.sizes.length > 0
+              ? `
+          <select class="size-select border border-gray-300 rounded px-2 py-1 flex-1" aria-label="Choisir la taille">
+            ${product.sizes
+              .map((size) => `<option value="${size}">${size}</option>`)
+              .join("")}
+          </select>
+        `
+              : "";
+          let colorSelectHTML =
+            product.colors && product.colors.length > 0
+              ? `
+          <select class="color-select border border-gray-300 rounded px-2 py-1 flex-1" aria-label="Choisir la couleur">
+            ${product.colors
+              .map((color) => `<option value="${color}">${color}</option>`)
+              .join("")}
+          </select>
+        `
+              : "";
+          const quantityInputHTML =
+            '<input type="number" min="1" value="1" class="quantity-input border border-gray-300 rounded px-2 py-1 mb-2 w-full" aria-label="Quantité" />';
+          card.innerHTML = `
+          <a href="product.html?id=${product.id}">
+            <div class="image-container">
+              <img src="${
+                product.images && product.images.length > 0
+                  ? product.images[0]
+                  : ""
+              }" alt="${
+            product.name
+          }" width="100%" height="192" loading="lazy" />
+              <div class="absolute top-2 right-2 flex flex-col gap-1">
+                ${badges.join("")}
+              </div>
+            </div>
+            <h3 class="font-semibold text-lg mt-3">${product.name}</h3>
+          </a>
+          <p class="text-blue-700 font-bold mt-auto">${product.price} DZD</p>
+          <div class="flex space-x-2 mb-2">
+            ${sizeSelectHTML}
+            ${colorSelectHTML}
+          </div>
+          ${quantityInputHTML}
+          <button data-id="${
+            product.id
+          }" class="add-to-cart bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition w-full" aria-label="Ajouter ${
+            product.name
+          } au panier">Ajouter au panier</button>
+          <a href="product.html?id=${
+            product.id
+          }" class="bg-blue-700 text-white px-4 py-2 rounded hover:bg-blue-800 transition mt-2 block text-center">Détails</a>
+        `;
+          productsGrid.appendChild(card);
+        });
+
+        productsGridLoading.classList.add("hidden");
+        productsGrid.classList.remove("hidden");
+        pageInfo.textContent = `Page ${currentPage} sur ${totalPages || 1}`;
+        prevPageBtn.disabled = currentPage === 1;
+        nextPageBtn.disabled = currentPage === totalPages || totalPages === 0;
+      }
+
+      categoryFilter.addEventListener("change", () => {
+        currentPage = 1;
+        renderProducts();
+      });
+
+      searchInput.addEventListener("input", () => {
+        currentPage = 1;
+        renderProducts();
+      });
+
+      sortSelect.addEventListener("change", () => {
+        currentPage = 1;
+        renderProducts();
+      });
+
+      prevPageBtn.addEventListener("click", () => {
+        if (currentPage > 1) {
+          currentPage--;
+          renderProducts();
+        }
+      });
+
+      nextPageBtn.addEventListener("click", () => {
+        currentPage++;
+        renderProducts();
+      });
+
+      // Cart count update
+      async function updateCartCount() {
+        try {
+          const res = await fetch("api/cart.php");
+          const cart = await res.json();
+          const count = cart.reduce((acc, item) => acc + item.quantity, 0);
+          const cartCountElem = document.getElementById("cart-count");
+          cartCountElem.textContent = count > 0 ? count : "";
+        } catch (error) {
+          console.error("Failed to update cart count:", error);
+        }
+      }
+
+      // Add to cart handler
+      document.body.addEventListener("click", async (e) => {
+        if (e.target.classList.contains("add-to-cart")) {
+          const productId = parseInt(e.target.getAttribute("data-id"));
+          const productCard = e.target.closest(".product-card");
+          const sizeSelect = productCard.querySelector("select.size-select");
+          const colorSelect = productCard.querySelector("select.color-select");
+          const quantityInput = productCard.querySelector(
+            "input.quantity-input"
+          );
+          const selectedSize = sizeSelect ? sizeSelect.value : null;
+          const selectedColor = colorSelect ? colorSelect.value : null;
+          const quantity = quantityInput
+            ? parseInt(quantityInput.value) || 1
+            : 1;
+
+          if (!selectedSize && sizeSelect) {
+            alert("Veuillez sélectionner une taille.");
+            return;
+          }
+          if (!selectedColor && colorSelect) {
+            alert("Veuillez sélectionner une couleur.");
+            return;
+          }
+
+          try {
+            const res = await fetch("api/cart.php", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                id: productId,
+                size: selectedSize,
+                color: selectedColor,
+                quantity,
+              }),
+            });
+            const data = await res.json();
+            console.log("Add to cart response:", data);
+            if (data.success) {
+              alert("Produit ajouté au panier");
+              updateCartCount();
+            } else {
+              alert("Erreur lors de l'ajout au panier");
+            }
+          } catch (error) {
+            alert("Erreur lors de l'ajout au panier");
+            console.error(error);
+          }
+        }
+      });
+
+      document.addEventListener("DOMContentLoaded", async () => {
+        allProducts = await fetchProducts();
+        const categories = await fetchCategories();
+        const categoryFilterElem = document.getElementById("category-filter");
+        categories.forEach((cat) => {
+          const option = document.createElement("option");
+          option.value = cat.name;
+          option.textContent = cat.name;
+          categoryFilterElem.appendChild(option);
+        });
+        renderProducts();
+        updateCartCount();
+      });
+    </script>
+  </body>
+</html>

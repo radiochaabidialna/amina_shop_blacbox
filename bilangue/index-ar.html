@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title data-lang="online_store">Amina Shop DZ - Boutique en ligne</title>
+    <meta
+      name="description"
+      content="Amina Shop DZ - Boutique en ligne de vêtements en Algérie avec paiement à la livraison. Découvrez nos nouveautés et promotions !"
+    />
+    <meta
+      name="keywords"
+      content="boutique en ligne, vêtements Algérie, paiement à la livraison, Amina Shop DZ"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/swiper/swiper-bundle.min.css"
+    />
+    <style>
+      body { font-family: "Roboto", sans-serif; }
+      .product-card { transition: transform 0.2s ease-in-out; position: relative; }
+      .product-card:hover { transform: scale(1.05); }
+      .image-container { position: relative; width: 100%; padding-top: 100%; background-color: #f5f5f5; display: flex; align-items: center; justify-content: center; }
+      .image-container img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; }
+      .skeleton { background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%); background-size: 200% 100%; animation: skeleton-loading 1.5s infinite; }
+      @keyframes skeleton-loading { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+      /* Carousel Styles */
+      .carousel { position: relative; width: 100%; height: 50vh; overflow: hidden; border-radius: 0.5rem; }
+      .carousel-slide { position: absolute; width: 100%; height: 100%; opacity: 0; transition: opacity 0.5s ease-in-out; background-size: cover; background-position: center; }
+      .carousel-slide.active { opacity: 1; }
+      .carousel-overlay { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.4); display: flex; flex-direction: column; justify-content: center; align-items: center; color: white; text-align: center; padding: 1rem; }
+      .carousel-btn { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0, 0, 0, 0.5); color: white; padding: 0.75rem; border: none; cursor: pointer; z-index: 10; transition: background 0.3s ease; }
+      .carousel-btn:hover { background: rgba(0, 0, 0, 0.7); }
+      .carousel-btn.prev { left: 1rem; }
+      .carousel-btn.next { right: 1rem; }
+      .carousel-dots { position: absolute; bottom: 1rem; display: flex; justify-content: center; width: 100%; gap: 0.5rem; }
+      .carousel-dot { width: 10px; height: 10px; background: rgba(255, 255, 255, 0.5); border-radius: 50%; cursor: pointer; transition: background 0.3s ease; }
+      .carousel-dot.active { background: white; }
+      /* Product and Category Styles */
+      .product-card { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+      .product-card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+      .category-card { position: relative; overflow: hidden; border-radius: 0.5rem; cursor: pointer; }
+      .category-card img { transition: transform 0.3s ease; }
+      .category-card:hover img { transform: scale(1.05); }
+      .category-overlay { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.5); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; text-transform: uppercase; text-align: center; padding: 0.5rem; }
+      .badge { display: inline-flex; align-items: center; padding: 0.2rem 0.4rem; border-radius: 0.25rem; font-size: 0.7rem; font-weight: 500; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); z-index: 10; }
+      .badge-success { background-color: #d1fae5; color: #065f46; }
+      .badge-warning { background-color: #fef3c7; color: #92400e; }
+      /* Footer Styles */
+      .footer-link:hover { color: #ffffff; }
+      .social-icon { transition: transform 0.3s ease; }
+      .social-icon:hover { transform: scale(1.2); }
+      @media (max-width: 768px) {
+        .carousel { height: 40vh; } .carousel-overlay h2 { font-size: 1.5rem; } .carousel-overlay p { font-size: 0.875rem; } .carousel-btn { padding: 0.5rem; }
+      }
+      @media (max-width: 640px) {
+        .carousel { height: 30vh; } .carousel-overlay h2 { font-size: 1.25rem; } .carousel-overlay p { font-size: 0.75rem; } .badge { font-size: 0.65rem; padding: 0.15rem 0.3rem; }
+      }
+        /* RTL Specific Styles */
+      .rtl .text-left { text-align: right; }
+      .rtl .text-right { text-align: left; }
+      .rtl .text-center { text-align: center; }
+      .rtl .ml-1 { margin-left: 0; margin-right: 0.25rem; }
+      .rtl .mr-1 { margin-right: 0; margin-left: 0.25rem; }
+      .rtl .ml-2 { margin-left: 0; margin-right: 0.5rem; }
+      .rtl .mr-2 { margin-right: 0; margin-left: 0.5rem; }
+      .rtl .ml-4 { margin-left: 0; margin-right: 1rem; }
+      .rtl .mr-3 { margin-right: 0; margin-left: 0.75rem; }
+      .rtl .mr-4 { margin-right: 0; margin-left: 1rem; }
+      .rtl .pl-10 { padding-left: 0; padding-right: 2.5rem; }
+      .rtl .pr-4 { padding-right: 0; padding-left: 1rem; }
+      .rtl .px-4 { padding-left: 1rem; padding-right: 1rem; }
+      .rtl .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+      .rtl .left-3 { left: auto; right: 0.75rem; }
+      .rtl .right-2 { right: auto; left: 0.5rem; }
+      .rtl .space-x-2 > :not([hidden]) ~ :not([hidden]) { margin-right: 0.5rem; margin-left: 0; }
+      .rtl .space-x-4 > :not([hidden]) ~ :not([hidden]) { margin-right: 1rem; margin-left: 0; }
+      .rtl .space-x-6 > :not([hidden]) ~ :not([hidden]) { margin-right: 1.5rem; margin-left: 0; }
+      .rtl .md\:flex-row { flex-direction: row; }
+      .rtl .md\:grid-cols-4 { /* Adjust grid if needed */ }
+      .rtl .carousel-btn.prev { left: auto; right: 1rem; }
+      .rtl .carousel-btn.next { right: auto; left: 1rem; }
+      .rtl .justify-between { justify-content: space-between; }
+    </style>
+  </head>
+  <body class="bg-white text-gray-800">
+    <!-- Navigation Bar -->
+    <nav class="bg-blue-700 text-white">
+      <div class="container mx-auto flex justify-between items-center p-4">
+        <a href="index.html" class="text-2xl font-bold" data-lang="amina_shop_dz">Amina Shop DZ</a>
+        <div class="flex items-center space-x-4 rtl:space-x-reverse">
+          <div class="relative hidden md:block">
+            <input type="text" id="search" data-lang="search_placeholder" placeholder="Rechercher un produit..." class="ltr:pl-10 rtl:pr-10 ltr:pr-4 rtl:pl-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800" aria-label="Rechercher un produit" />
+            <i class="fas fa-search absolute ltr:left-3 rtl:right-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+          </div>
+          <ul class="hidden md:flex space-x-6 rtl:space-x-reverse">
+            <li><a href="index.html" class="hover:text-gray-300" data-lang="home">Accueil</a></li>
+            <li><a href="catalog.html" class="hover:text-gray-300" data-lang="catalog">Catalogue</a></li>
+            <li>
+              <a href="cart.html" class="hover:text-gray-300">
+                <i class="fas fa-shopping-cart"></i> <span data-lang="cart">Panier</span>
+                <span id="cart-count" class="ltr:ml-1 rtl:mr-1 bg-red-600 text-white rounded-full px-2 text-xs"></span>
+              </a>
+            </li>
+            <li><a href="admin.html" class="hover:text-gray-300" data-lang="admin">Admin</a></li>
+          </ul>
+           <!-- Language Switcher -->
+           <div class="lang-switcher flex items-center space-x-2 rtl:space-x-reverse ltr:ml-4 rtl:mr-4">
+             <button data-lang="fr" class="text-sm px-2 py-1 rounded hover:bg-blue-600 transition">Français</button>
+             <span class="text-blue-300">|</span>
+             <button data-lang="ar" class="text-sm px-2 py-1 rounded hover:bg-blue-600 transition">العربية</button>
+           </div>
+          <div class="md:hidden">
+            <button id="menu-btn" class="focus:outline-none" aria-label="Ouvrir le menu">
+              <i class="fas fa-bars text-xl"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden bg-blue-700 text-white px-4 py-2 md:hidden">
+      <div class="relative mb-4">
+        <input type="text" id="mobile-search" data-lang="search_placeholder" placeholder="Rechercher un produit..." class="ltr:pl-10 rtl:pr-10 ltr:pr-4 rtl:pl-4 py-2 rounded-lg border border-gray-300 w-full focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800" aria-label="Rechercher un produit" />
+        <i class="fas fa-search absolute ltr:left-3 rtl:right-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+      </div>
+      <a href="index.html" class="block py-2 hover:text-gray-300" data-lang="home">Accueil</a>
+      <a href="catalog.html" class="block py-2 hover:text-gray-300" data-lang="catalog">Catalogue</a>
+      <a href="cart.html" class="block py-2 hover:text-gray-300" data-lang="cart">Panier</a>
+      <a href="admin.html" class="block py-2 hover:text-gray-300" data-lang="admin">Admin</a>
+      <!-- Mobile Language Switcher -->
+       <div class="lang-switcher flex items-center space-x-2 rtl:space-x-reverse mt-2">
+           <button data-lang="fr" class="text-sm px-2 py-1 rounded hover:bg-blue-600 transition">Français</button>
+           <span class="text-blue-300">|</span>
+           <button data-lang="ar" class="text-sm px-2 py-1 rounded hover:bg-blue-600 transition">العربية</button>
+       </div>
+    </div>
+
+    <!-- Main Banner (Carrousel) -->
+    <section class="carousel">
+      <div class="carousel-slide active" style="background-image: url('https://images.unsplash.com/photo-1555529669-22405a1335b0?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');">
+        <div class="carousel-overlay">
+          <h2 class="text-3xl md:text-4xl font-bold mb-2" data-lang="hero_title_1">Grande Vente d’Hiver</h2>
+          <p class="text-lg md:text-xl mb-4" data-lang="hero_subtitle_1">Jusqu’à -50% sur tout !</p>
+          <a href="catalog.html" class="btn bg-blue-700 text-white px-6 py-2 rounded-lg hover:bg-blue-800" data-lang="buy_now">Achetez Maintenant</a>
+        </div>
+      </div>
+      <div class="carousel-slide" style="background-image: url('https://images.unsplash.com/photo-1551488831-00ddcb6c6bd3?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');">
+        <div class="carousel-overlay">
+          <h2 class="text-3xl md:text-4xl font-bold mb-2" data-lang="hero_title_2">Nouvelles Arrivées</h2>
+          <p class="text-lg md:text-xl mb-4" data-lang="hero_subtitle_2">Découvrez nos dernières collections</p>
+          <a href="catalog.html" class="btn bg-blue-700 text-white px-6 py-2 rounded-lg hover:bg-blue-800" data-lang="see_collection">Voir la Collection</a>
+        </div>
+      </div>
+      <div class="carousel-slide" style="background-image: url('https://images.unsplash.com/photo-1567401893414-76b7b1e5a7a5?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');">
+        <div class="carousel-overlay">
+          <h2 class="text-3xl md:text-4xl font-bold mb-2" data-lang="hero_title_3">Promo Exclusive</h2>
+          <p class="text-lg md:text-xl mb-4" data-lang="hero_subtitle_3">Livraison gratuite dès 5000 DZD</p>
+          <a href="catalog.html" class="btn bg-blue-700 text-white px-6 py-2 rounded-lg hover:bg-blue-800" data-lang="take_advantage">Profitez-en !</a>
+        </div>
+      </div>
+      <button class="carousel-btn prev" aria-label="Previous Slide"><i class="fas fa-chevron-left"></i></button>
+      <button class="carousel-btn next" aria-label="Next Slide"><i class="fas fa-chevron-right"></i></button>
+      <div class="carousel-dots">
+        <span class="carousel-dot active" aria-label="Go to slide 1"></span>
+        <span class="carousel-dot" aria-label="Go to slide 2"></span>
+        <span class="carousel-dot" aria-label="Go to slide 3"></span>
+      </div>
+    </section>
+
+    <!-- Produits Phares -->
+    <section class="container mx-auto py-12">
+      <h2 class="text-2xl font-bold mb-6 text-center" data-lang="featured_products">Nos Produits Phares</h2>
+      <div id="featured-products" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <!-- Skeleton Loading -->
+          <div class="skeleton h-80 rounded-md"></div>
+          <div class="skeleton h-80 rounded-md"></div>
+          <div class="skeleton h-80 rounded-md hidden sm:block"></div>
+          <div class="skeleton h-80 rounded-md hidden lg:block"></div>
+      </div>
+      <div class="text-center mt-8">
+        <a href="catalog.html" class="btn bg-blue-700 text-white px-6 py-2 rounded-lg hover:bg-blue-800" data-lang="see_all_products">Voir Tous les Produits</a>
+      </div>
+    </section>
+
+    <!-- Nouveautés -->
+    <section class="container mx-auto py-12 bg-white">
+      <h2 class="text-2xl font-bold mb-6 text-center" data-lang="new_arrivals">Nouveautés</h2>
+      <div id="new-products" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+           <!-- Skeleton Loading -->
+          <div class="skeleton h-80 rounded-md"></div>
+          <div class="skeleton h-80 rounded-md"></div>
+          <div class="skeleton h-80 rounded-md hidden sm:block"></div>
+          <div class="skeleton h-80 rounded-md hidden lg:block"></div>
+      </div>
+      <div class="text-center mt-8">
+        <a href="catalog.html?new=1" class="btn bg-blue-700 text-white px-6 py-2 rounded-lg hover:bg-blue-800" data-lang="see_all_new">Voir Toutes les Nouveautés</a>
+      </div>
+    </section>
+
+    <!-- Promotions -->
+    <section class="container mx-auto py-12">
+      <h2 class="text-2xl font-bold mb-6 text-center" data-lang="promotions">Promotions</h2>
+      <div id="promo-products" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <!-- Skeleton Loading -->
+          <div class="skeleton h-80 rounded-md"></div>
+          <div class="skeleton h-80 rounded-md"></div>
+          <div class="skeleton h-80 rounded-md hidden sm:block"></div>
+          <div class="skeleton h-80 rounded-md hidden lg:block"></div>
+      </div>
+      <div class="text-center mt-8">
+        <a href="catalog.html?promotion=1" class="btn bg-blue-700 text-white px-6 py-2 rounded-lg hover:bg-blue-800" data-lang="see_all_promo">Voir Toutes les Promotions</a>
+      </div>
+    </section>
+
+    <!-- Catégories Populaires -->
+    <section class="bg-gray-100 py-12">
+      <div class="container mx-auto">
+        <h2 class="text-2xl font-bold mb-6 text-center" data-lang="popular_categories">Catégories Populaires</h2>
+        <div id="popular-categories" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-4xl mx-auto">
+            <!-- Skeleton Loading -->
+            <div class="skeleton h-48 rounded-md"></div>
+            <div class="skeleton h-48 rounded-md"></div>
+            <div class="skeleton h-48 rounded-md hidden sm:block"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-blue-800 text-white py-12">
+      <div class="container mx-auto px-4">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+          <div>
+            <h3 class="text-lg font-bold mb-4" data-lang="amina_shop_dz">Amina Shop DZ</h3>
+            <p class="text-blue-200" data-lang="footer_desc">Votre boutique en ligne pour des vêtements...</p>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold mb-4" data-lang="useful_links">Liens Utiles</h3>
+            <ul class="space-y-2">
+              <li><a href="catalog.html" class="footer-link text-blue-200 hover:text-white transition" data-lang="catalog">Catalogue</a></li>
+              <li><a href="cart.html" class="footer-link text-blue-200 hover:text-white transition" data-lang="cart">Panier</a></li>
+              <li><a href="admin.html" class="footer-link text-blue-200 hover:text-white transition" data-lang="admin">Admin</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold mb-4" data-lang="contact_us">Contactez-Nous</h3>
+            <ul class="space-y-2 text-blue-200">
+              <li><span data-lang="email">Email</span>: <a href="mailto:contact@aminashop.dz" class="hover:text-white">contact@aminashop.dz</a></li>
+              <li><span data-lang="phone">Téléphone</span>: +213 123 456 789</li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold mb-4" data-lang="follow_us">Suivez-Nous</h3>
+            <div class="flex space-x-4 rtl:space-x-reverse">
+              <a href="#" class="social-icon text-blue-200 hover:text-white" aria-label="Facebook"><i class="fab fa-facebook-f text-xl"></i></a>
+              <a href="#" class="social-icon text-blue-200 hover:text-white" aria-label="Instagram"><i class="fab fa-instagram text-xl"></i></a>
+              <a href="#" class="social-icon text-blue-200 hover:text-white" aria-label="Twitter"><i class="fab fa-twitter text-xl"></i></a>
+            </div>
+          </div>
+        </div>
+        <div class="mt-8 text-center text-blue-300 border-t border-blue-700 pt-4" data-lang="rights_reserved">
+          © 2025 Amina Shop DZ. Tous droits réservés.
+        </div>
+      </div>
+    </footer>
+
+    <script src="translations.js"></script>
+    <script src="language.js"></script>
+    <script>
+      const API_BASE_PATH = "api/";
+
+      // Carousel Logic (existing)
+      const slides = document.querySelectorAll(".carousel-slide");
+      const dots = document.querySelectorAll(".carousel-dot");
+      const prevBtn = document.querySelector(".carousel-btn.prev");
+      const nextBtn = document.querySelector(".carousel-btn.next");
+      let currentSlide = 0;
+      const slideInterval = 5000;
+      let autoPlay;
+
+        function stopAutoPlay() {
+             clearInterval(autoPlay);
+        }
+
+        function startAutoPlay() {
+             stopAutoPlay(); // Clear existing interval first
+             autoPlay = setInterval(nextSlide, slideInterval);
+        }
+
+
+      function showSlide(index) {
+          if (!slides || slides.length === 0) return; // Guard against no slides
+          const validIndex = (index + slides.length) % slides.length; // Ensure index is valid
+
+          slides.forEach((slide, i) => {
+            slide.classList.toggle("active", i === validIndex);
+             if (dots[i]) dots[i].classList.toggle("active", i === validIndex);
+          });
+          currentSlide = validIndex;
+      }
+
+      function nextSlide() { showSlide(currentSlide + 1); }
+      function prevSlide() { showSlide(currentSlide - 1); }
+
+        // Init Carousel only if elements exist
+       if (slides.length > 0) {
+           startAutoPlay();
+
+            document.querySelector(".carousel")?.addEventListener("mouseenter", stopAutoPlay);
+            document.querySelector(".carousel")?.addEventListener("mouseleave", startAutoPlay);
+
+            prevBtn?.addEventListener("click", () => { prevSlide(); startAutoPlay(); }); // Restart timer on manual navigation
+            nextBtn?.addEventListener("click", () => { nextSlide(); startAutoPlay(); });
+            dots.forEach((dot, i) => {
+                dot.addEventListener("click", () => { showSlide(i); startAutoPlay(); });
+            });
+            showSlide(0); // Initialize first slide
+        }
+
+
+      // Mobile menu toggle (existing)
+      const menuBtn = document.getElementById("menu-btn");
+      const mobileMenu = document.getElementById("mobile-menu");
+      menuBtn?.addEventListener("click", () => {
+        mobileMenu.classList.toggle("hidden");
+      });
+
+      // Search redirect (existing)
+      function handleSearch(inputId) {
+        const searchInput = document.getElementById(inputId);
+        searchInput?.addEventListener("keypress", (e) => {
+          if (e.key === "Enter" && searchInput.value.trim()) {
+            window.location.href = `catalog.html?search=${encodeURIComponent(searchInput.value.trim())}`;
+          }
+        });
+      }
+      handleSearch("search");
+      handleSearch("mobile-search");
+
+
+      // Fetch and render categories
+      async function fetchCategories() {
+        const categoriesContainer = document.getElementById("popular-categories");
+        try {
+          const res = await fetch(`${API_BASE_PATH}categories.php`);
+          const categories = await res.json();
+
+          categoriesContainer.innerHTML = ""; // Clear skeletons/previous content
+
+          if (!Array.isArray(categories) || categories.length === 0) {
+            categoriesContainer.innerHTML = `<p class="text-center col-span-full" data-lang="no_categories_available">${getTranslation('no_categories_available')}</p>`;
+            return;
+          }
+
+          const categoryImages = [
+            "https://images.unsplash.com/photo-1555529669-22405a1335b0?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+            "https://images.unsplash.com/photo-1551488831-00ddcb6c6bd3?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+            "https://images.unsplash.com/photo-1567401893414-76b7b1e5a7a5?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+          ];
+
+          categories.slice(0, 3).forEach((category, index) => {
+            // !! IMPORTANT: Category names from API are NOT translated here.
+            // You would need the API to return localized names or add all names to translations.js
+            const categoryName = category.name;
+            const imageUrl = category.image || categoryImages[index % categoryImages.length]; // Use API image if available
+            const card = document.createElement("div");
+            card.className = "category-card";
+            card.innerHTML = `
+              <img src="${imageUrl}" alt="${categoryName}" class="w-full h-48 object-cover">
+              <div class="category-overlay">
+                <span>${categoryName}</span>
+              </div>
+            `;
+            card.addEventListener("click", () => {
+              // Use category ID for filtering if possible, otherwise name
+              const filterParam = category.id ? `category_id=${category.id}` : `category=${encodeURIComponent(categoryName)}`;
+              window.location.href = `catalog.html?${filterParam}`;
+            });
+            categoriesContainer.appendChild(card);
+          });
+        } catch (error) {
+          console.error("Failed to fetch categories:", error);
+           categoriesContainer.innerHTML = `<p class="text-center col-span-full text-red-600">Error loading categories.</p>`;
+        }
+      }
+
+      // Fetch and render products
+      async function fetchAndRenderProducts() {
+          try {
+              const res = await fetch(`${API_BASE_PATH}products.php`);
+              const products = await res.json();
+              if (!Array.isArray(products)) {
+                  console.error("Products data is not an array:", products);
+                  renderFeaturedProducts([], 'featured-products', 'no_featured_products');
+                  renderFeaturedProducts([], 'new-products', 'no_new_products');
+                  renderFeaturedProducts([], 'promo-products', 'no_promo_products');
+                  return;
+              }
+
+              const featuredProducts = products.filter(p => p.promotion == 1 || p.new == 1).slice(0, 4);
+              const newProducts = products.filter(p => p.new == 1).slice(0, 4);
+              const promoProducts = products.filter(p => p.promotion == 1).slice(0, 4);
+
+              renderFeaturedProducts(featuredProducts, 'featured-products', 'no_featured_products');
+              renderFeaturedProducts(newProducts, 'new-products', 'no_new_products');
+              renderFeaturedProducts(promoProducts, 'promo-products', 'no_promo_products');
+
+          } catch (error) {
+              console.error("Failed to fetch products:", error);
+              // Display error messages in product sections
+              document.getElementById('featured-products').innerHTML = `<p class="text-center col-span-full text-red-600">Error loading products.</p>`;
+              document.getElementById('new-products').innerHTML = `<p class="text-center col-span-full text-red-600">Error loading products.</p>`;
+              document.getElementById('promo-products').innerHTML = `<p class="text-center col-span-full text-red-600">Error loading products.</p>`;
+          }
+      }
+
+      function renderFeaturedProducts(products, containerId, noProductsLangKey) {
+          const container = document.getElementById(containerId);
+          container.innerHTML = ""; // Clear skeletons/previous content
+
+          if (products.length === 0) {
+              container.innerHTML = `<p class="text-center col-span-full" data-lang="${noProductsLangKey}">${getTranslation(noProductsLangKey)}</p>`;
+              return;
+          }
+          renderProductCards(products, container);
+      }
+
+
+      function renderProductCards(products, container) {
+          const lang = getLanguage();
+          products.forEach((product) => {
+              const badges = [];
+              // Use translated badge text
+              if (product.promotion == 1) badges.push(`<span class="badge badge-success">${getTranslation('promo_badge')}</span>`);
+              if (product.new == 1) badges.push(`<span class="badge badge-warning">${getTranslation('new_badge')}</span>`);
+
+              const imageUrl = product.images && product.images.length > 0 ? product.images[0] : "https://via.placeholder.com/300";
+              const productName = product.name; // Assuming API provides name
+              const productPrice = parseFloat(product.price || 0);
+
+               // Generate size options
+              let sizeSelectHTML = '';
+              if (product.sizes && product.sizes.length > 0) {
+                  sizeSelectHTML = `
+                      <select class="size-select border border-gray-300 rounded px-2 py-1 flex-1 mb-2" aria-label="${getTranslation('choose_size')}">
+                          <option value="" disabled selected data-lang="choose_size">${getTranslation('choose_size')}</option>
+                          ${product.sizes.map(size => `<option value="${size}">${size}</option>`).join("")}
+                      </select>`;
+              }
+
+              // Generate color options
+               let colorSelectHTML = '';
+              if (product.colors && product.colors.length > 0) {
+                  colorSelectHTML = `
+                      <select class="color-select border border-gray-300 rounded px-2 py-1 flex-1 mb-2" aria-label="${getTranslation('choose_color')}">
+                           <option value="" disabled selected data-lang="choose_color">${getTranslation('choose_color')}</option>
+                           ${product.colors.map(color => `<option value="${color}">${getTranslatedColorName(color)}</option>`).join("")}
+                      </select>`;
+              }
+
+
+              const quantityInputHTML = `<input type="number" min="1" value="1" class="quantity-input border border-gray-300 rounded px-2 py-1 mb-2 w-full" aria-label="${getTranslation('quantity')}" />`;
+
+              const card = document.createElement("div");
+              card.className = "product-card bg-white rounded-lg shadow-sm overflow-hidden flex flex-col";
+              card.innerHTML = `
+                  <a href="product.html?id=${product.id}" class="block">
+                      <div class="image-container">
+                      <img src="${imageUrl}" alt="${productName}" loading="lazy" />
+                      <div class="absolute top-2 ltr:right-2 rtl:left-2 flex flex-col gap-1">
+                          ${badges.join("")}
+                      </div>
+                      </div>
+                      <h3 class="font-semibold text-lg mt-3 px-4">${productName}</h3>
+                  </a>
+                  <div class="p-4 mt-auto">
+                      <p class="text-blue-700 font-bold mb-2" data-lang-dynamic="price_dzd" data-price="${productPrice}">${productPrice.toFixed(2)} DZD</p>
+                       <div class="flex flex-col sm:flex-row sm:space-x-2 rtl:sm:space-x-reverse">
+                         ${sizeSelectHTML}
+                         ${colorSelectHTML}
+                       </div>
+                      ${quantityInputHTML}
+                      <div class="mt-2 flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2 rtl:sm:space-x-reverse">
+                      <button data-id="${product.id}" class="add-to-cart bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition flex-1 whitespace-nowrap" aria-label="${getTranslation('add_to_cart')} ${productName}">
+                         <span data-lang="add_to_cart">Ajouter au panier</span>
+                      </button>
+                      <a href="product.html?id=${product.id}" class="bg-blue-700 text-white px-4 py-2 rounded hover:bg-blue-800 transition flex-1 text-center whitespace-nowrap">
+                          <span data-lang="details">Détails</span>
+                      </a>
+                      </div>
+                  </div>
+              `;
+              container.appendChild(card);
+          });
+          applyLanguage(getLanguage()); // Apply translations to newly added static text
+      }
+
+
+      // Cart count update
+      async function updateCartCount() {
+        try {
+          const res = await fetch(`${API_BASE_PATH}cart.php`);
+          const cart = await res.json();
+          const count = Array.isArray(cart) ? cart.reduce((acc, item) => acc + (item.quantity || 0), 0) : 0;
+          const cartCountElem = document.getElementById("cart-count");
+          if (cartCountElem) {
+              cartCountElem.textContent = count > 0 ? count : "";
+              cartCountElem.style.display = count > 0 ? 'inline-block' : 'none'; // Show/hide badge
+          }
+        } catch (error) {
+          console.error("Failed to update cart count:", error);
+        }
+      }
+
+      // Add to cart handler
+      document.body.addEventListener("click", async (e) => {
+        if (e.target.classList.contains("add-to-cart")) {
+          const button = e.target;
+          const productId = parseInt(button.getAttribute("data-id"));
+          const productCard = button.closest(".product-card");
+          if (!productCard) return;
+
+          const sizeSelect = productCard.querySelector("select.size-select");
+          const colorSelect = productCard.querySelector("select.color-select");
+          const quantityInput = productCard.querySelector("input.quantity-input");
+
+          const selectedSize = sizeSelect ? sizeSelect.value : null;
+          const selectedColor = colorSelect ? colorSelect.value : null;
+          const quantity = quantityInput ? parseInt(quantityInput.value) || 1 : 1;
+
+          // Validation
+          if (sizeSelect && !selectedSize) {
+            showTranslatedAlert("please_select_size");
+            return;
+          }
+          if (colorSelect && !selectedColor) {
+            showTranslatedAlert("please_select_color");
+            return;
+          }
+
+          // Prevent multiple clicks while processing
+          button.disabled = true;
+          button.classList.add('opacity-50');
+
+          try {
+            const res = await fetch(`${API_BASE_PATH}cart.php`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ id: productId, size: selectedSize, color: selectedColor, quantity }),
+            });
+            const data = await res.json();
+            console.log("Add to cart response:", data);
+            if (data.success) {
+              showTranslatedAlert("product_added_cart");
+              updateCartCount();
+            } else {
+              showTranslatedAlert("error_adding_cart", { error: data.error || getTranslation('error_unknown') });
+            }
+          } catch (error) {
+            showTranslatedAlert("error_adding_cart");
+            console.error("Add to cart error:", error);
+          } finally {
+               // Re-enable button after processing
+              button.disabled = false;
+              button.classList.remove('opacity-50');
+          }
+        }
+      });
+
+      document.addEventListener("DOMContentLoaded", () => {
+        fetchCategories();
+        fetchAndRenderProducts();
+        updateCartCount();
+      });
+
+       // Update dynamic elements on language change
+        window.addEventListener('languageChange', (event) => {
+            // Re-render product cards because badge text needs update
+            fetchAndRenderProducts();
+             // Potentially re-render categories if needed
+             fetchCategories();
+             // Update aria labels or other dynamic parts of carousel if needed
+        });
+
+    </script>
+     <!-- Cloudflare Email Protection -->
+     <script>
+        // Simple Cloudflare Email protection decoder stub
+        // Replace this with the actual Cloudflare script if needed,
+        // or handle email display differently (e.g., server-side rendering)
+        document.addEventListener('DOMContentLoaded', function () {
+            var emails = document.querySelectorAll('.__cf_email__');
+            emails.forEach(function (emailElement) {
+                try {
+                    var encodedString = emailElement.getAttribute('data-cfemail');
+                    var email = '';
+                    var key = parseInt(encodedString.substr(0, 2), 16);
+                    for (var i = 2; i < encodedString.length; i += 2) {
+                        var charCode = parseInt(encodedString.substr(i, 2), 16) ^ key;
+                        email += String.fromCharCode(charCode);
+                    }
+                     // Create a mailto link
+                     const link = document.createElement('a');
+                     link.href = 'mailto:' + email;
+                     link.className = emailElement.className.replace('__cf_email__', '') + ' hover:text-white';
+                     link.textContent = email;
+                     emailElement.parentNode.replaceChild(link, emailElement);
+
+                } catch (e) {
+                    console.error("Could not decode Cloudflare email.", e);
+                    emailElement.textContent = '[email protected]'; // Fallback
+                }
+            });
+        });
+     </script>
+
+  </body>
+</html>
